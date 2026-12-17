@@ -1,0 +1,2836 @@
+<!DOCTYPE html>
+<html><head><base target="_top"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><style>
+/* ============================================================================
+ * CSS 1. BIẾN MÀU, CƠ BẢN & THÀNH PHẦN DÙNG CHUNG
+ * ========================================================================== */
+:root{--ink:#172b4d;--muted:#6b778c;--blue:#3659d9;--bg:#f4f6fb;--line:#e7eaf1;--green:#138a64;--red:#d14343}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);font:14px Arial,sans-serif;color:var(--ink)}
+button,input,select,textarea{font:inherit}
+button{border:0;border-radius:9px;padding:10px 14px;background:var(--blue);color:#fff;cursor:pointer;font-weight:600}
+button.secondary{background:#edf0f8;color:var(--ink)}
+button.danger{background:#fff0f0;color:var(--red)}
+button:disabled{opacity:.6;cursor:wait}
+.shell{max-width:1200px;margin:auto;padding:24px}
+.brand{font-size:22px;font-weight:700;margin:0 0 20px}
+.brand span{color:var(--blue)}
+.card{background:white;border:1px solid var(--line);border-radius:14px;padding:20px;box-shadow:0 5px 20px #172b4d08}
+.auth{max-width:480px;margin:8vh auto}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.metric strong{font-size:28px;display:block;margin:10px 0}
+.muted{color:var(--muted)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px}
+.tabs{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:16px}
+.tabs button{background:transparent;color:var(--muted)}
+.tabs button.active{background:#e7ebff;color:var(--blue)}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.toolbar input,.toolbar select{width:auto;min-width:140px}
+.field{display:flex;flex-direction:column;gap:6px;margin:12px 0}
+.field input,.field select,.field textarea,.toolbar input,.toolbar select{padding:10px;border:1px solid #dfe3eb;border-radius:8px;background:white;color:var(--ink)}
+.field textarea{min-height:80px;resize:vertical}
+.tablewrap{overflow:auto}
+table{width:100%;border-collapse:collapse;min-width:760px}
+th,td{text-align:left;padding:12px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font-size:12px;text-transform:uppercase;color:var(--muted)}
+.pill{padding:5px 9px;border-radius:99px;background:#edf0f8;font-size:12px;white-space:nowrap}
+.pill.done{background:#e6f6f0;color:var(--green)}
+.pill.late{background:#fff0f0;color:var(--red)}
+.actions{display:flex;gap:6px}
+.actions button{padding:7px 9px;font-size:12px}
+.calendar{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.day{background:#fff;min-height:90px;border:1px solid var(--line);border-radius:8px;padding:7px;font-size:12px}
+.dayhead{text-align:center;color:var(--muted);padding:8px}
+.event{background:#e9edff;color:#304cb0;border-radius:5px;padding:4px;margin-top:4px;overflow:hidden}
+.modal{position:fixed;inset:0;background:#16233b66;display:none;align-items:center;justify-content:center;padding:18px;z-index:5}
+.modal.open{display:flex}
+.dialog{width:min(620px,100%);max-height:92vh;overflow:auto;background:white;border-radius:14px;padding:22px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.toast{position:fixed;bottom:20px;right:20px;background:#172b4d;color:white;padding:12px 16px;border-radius:9px;z-index:10;display:none;max-width:min(400px,90vw)}
+.hide{display:none!important}
+.empty{text-align:center;padding:40px;color:var(--muted)}
+.small{font-size:12px}
+.userline{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+@media(max-width:700px){.shell{padding:14px}.grid{grid-template-columns:repeat(2,1fr)}.top{align-items:flex-start}.row{grid-template-columns:1fr}.calendar{grid-template-columns:repeat(7,minmax(75px,1fr));overflow:auto}.calendarwrap{overflow:auto}}
+
+/* ============================================================================
+ * CSS 2. GIAO DIỆN MINT, LỊCH, KANBAN & TIMELINE
+ * ========================================================================== */
+:root{--ink:#202b2a;--muted:#687774;--blue:#327c70;--bg:#eaf6f3;--line:#dce9e5;--green:#14815f;--red:#cb4b4b}
+body{background:linear-gradient(180deg,#f6fcfa 0,#eaf6f3 250px);font-family:Arial,sans-serif;color:var(--ink)}
+.shell{max-width:1440px;padding:30px 34px}
+.brand{letter-spacing:.02em}
+.brand span{color:#388a7b}
+.card{border:1px solid #dce9e5;border-radius:12px;box-shadow:0 8px 28px #24453c0b}
+.tabs{padding:8px;background:#f8fcfb;border:1px solid var(--line);border-radius:12px;gap:4px}
+.tabs button{padding:10px 15px}
+.tabs button.active{background:#d9eee8;color:#226e62}
+.toolbar input,.toolbar select,.field input,.field select,.field textarea{border-color:#d6e5e0}
+.grid .metric{background:#fff}
+.calendar{gap:2px}
+.day{border-radius:3px;min-height:112px;border-color:#e5ecea}
+.dayhead{font-weight:bold}
+.event{background:#d9eee8;color:#285f56;border-left:3px solid #61aa9c;white-space:nowrap;text-overflow:ellipsis}
+.event[data-status="Hoàn thành"]{background:#d9f0e6;border-color:#55ad84}
+.event[data-status="Đang thực hiện"]{background:#e2eaff;border-color:#6688dc}
+.event[data-status="Đang chờ"]{background:#fff0cf;border-color:#e0ad4f}
+.pill{background:#eef4f1}
+.pill.done{background:#d9f0e6;color:#247653}
+.kanban{display:grid;grid-template-columns:repeat(4,minmax(220px,1fr));gap:12px;overflow:auto}
+.kanban-col{background:#f6faf9;border:1px solid var(--line);border-radius:10px;padding:10px;min-height:300px}
+.kanban-head{padding:10px 12px;border-radius:8px;background:#e8eee9;font-weight:bold;margin-bottom:10px}
+.kanban-head.k0{background:#fff0cf}
+.kanban-head.k1{background:#e2eaff}
+.kanban-head.k2{background:#ffe4cf}
+.kanban-head.k3{background:#d9f0e6}
+.task-card{background:white;border:1px solid var(--line);border-radius:8px;padding:12px;margin:8px 0;cursor:pointer;box-shadow:0 2px 8px #172b4d08}
+.task-card:hover{border-color:#8abbb0}
+.timeline{overflow:auto}
+.timeline table{min-width:980px}
+.timeline th:first-child,.timeline td:first-child{position:sticky;left:0;background:white;z-index:1}
+.bartrack{height:14px;min-width:240px;background:#f0f4f2;border-radius:10px;position:relative}
+.bar{height:100%;border-radius:10px;background:#91c9bb;min-width:7px}
+.date-filters{display:flex;gap:10px;align-items:end;flex-wrap:wrap}
+.date-filters .field{margin:0}
+.date-filters input{padding:9px;border:1px solid var(--line);border-radius:8px}
+.subtitle{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#648078;margin-bottom:6px}
+.page-title{font-size:29px;margin:0 0 18px;font-weight:750}
+.calendar-title{font-size:21px;font-weight:700;text-transform:capitalize}
+.gcal-event{background:#fff0cf;color:#684d12;border-left:3px solid #e2b448}
+.gcal-time{font-weight:700;margin-right:4px}
+.calendar-legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin:0 0 12px}
+.legend-dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;background:#61aa9c}
+.legend-dot.google{background:#e2b448}
+
+/* ============================================================================
+ * CSS 3. TỔNG QUAN (DASHBOARD), LỊCH SỬ & SIDEBAR WORKSPACE
+ * ========================================================================== */
+.dashboard-head{margin:8px 0 18px}
+.dashboard-head h2{margin:4px 0 0;font-size:28px}
+.dash-metrics{margin-bottom:16px}
+.dash-grid{display:grid;grid-template-columns:minmax(260px,.85fr) minmax(360px,1.5fr);gap:16px;margin:16px 0}
+.donut-wrap{display:flex;align-items:center;gap:22px;min-height:210px}
+.donut{width:150px;height:150px;flex:0 0 150px;border-radius:50%;position:relative;display:grid;place-items:center}
+.donut:before{content:"";position:absolute;inset:15px;background:#fff;border-radius:50%}
+.donut-center{position:relative;text-align:center}
+.donut-center strong{display:block;font-size:27px}
+.donut-center span{font-size:12px;color:var(--muted)}
+.progress-legend{display:grid;gap:10px;width:100%}
+.progress-item{display:grid;grid-template-columns:125px 1fr 42px;gap:8px;align-items:center;font-size:12px}
+.progress-track{height:9px;border-radius:9px;background:#edf2f0;overflow:hidden}
+.progress-fill{height:100%;border-radius:9px;background:#69ae9e}
+.progress-item:nth-child(2) .progress-fill{background:#6c8cda}
+.progress-item:nth-child(3) .progress-fill{background:#e3b458}
+.progress-item:nth-child(4) .progress-fill{background:#55ad84}
+.attention-list{display:grid;gap:9px}
+.attention-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px;border:1px solid var(--line);border-radius:9px;background:#fff;cursor:pointer}
+.attention-row:hover{border-color:#88b9ad}
+.attention-title{font-weight:700}
+.attention-meta{font-size:12px;color:var(--muted);margin-top:5px}
+.attention-badge{padding:5px 8px;border-radius:20px;background:#fff0cf;color:#785817;font-size:11px;white-space:nowrap}
+.attention-badge.overdue{background:#fff0f0;color:#bb4242}
+.attention-badge.priority{background:#fce6dd;color:#aa4f2b}
+.metric-sub{font-size:12px;color:var(--muted)}
+.checkline{display:flex;align-items:center;gap:8px;margin:16px 0}
+.checkline input{width:17px;height:17px;accent-color:#388a7b}
+.history-list{max-height:60vh;overflow:auto}
+.history-row{padding:12px 0;border-bottom:1px solid var(--line);line-height:1.6}
+.userline>div:last-child{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.shell{max-width:1640px;padding:22px 26px}
+.app-layout{display:grid;grid-template-columns:238px minmax(0,1fr);gap:22px;min-height:calc(100vh - 44px)}
+.sidebar{position:sticky;top:22px;height:calc(100vh - 44px);min-height:620px;background:#fff;border:1px solid #dce9e5;border-radius:18px;padding:20px 14px;display:flex;flex-direction:column;box-shadow:0 12px 34px #24453c0c}
+.sidebar-brand{display:flex;align-items:center;gap:11px;padding:3px 7px 22px}
+.brand-mark{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(145deg,#4aa994,#2d786b);color:#fff;font-weight:800;font-size:19px;box-shadow:0 5px 12px #388a7b30}
+.brand-name{font-size:17px;font-weight:800;letter-spacing:-.02em}
+.brand-name span{color:#388a7b}
+.side-label{font-size:10px;letter-spacing:.13em;text-transform:uppercase;color:#91a19d;font-weight:700;padding:12px 10px 7px}
+.side-nav{display:grid;gap:4px}
+.side-nav button{display:flex;align-items:center;gap:12px;width:100%;padding:11px 12px;border-radius:10px;text-align:left;color:#63736f;background:transparent;font-weight:600;transition:.15s}
+.side-nav button:hover{background:#f0f7f5;color:#286f63}
+.side-nav button.active{background:#e6f4f0;color:#27796b;box-shadow:inset 3px 0 #429987}
+.nav-icon{width:20px;text-align:center;font-size:17px}
+.sidebar-bottom{margin-top:auto;padding:14px 10px 3px}
+.team-chip{border:1px solid #e5eeeb;background:#f8fbfa;border-radius:12px;padding:12px}
+.team-chip strong{display:block;font-size:12px;margin-bottom:4px}
+.team-chip span{font-size:11px;color:var(--muted)}
+.app-main{min-width:0}
+.app-topbar{min-height:74px;background:#ffffffd9;border:1px solid #dce9e5;border-radius:16px;padding:13px 18px;display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:20px;box-shadow:0 7px 22px #24453c08}
+.topbar-title{font-size:17px;font-weight:750}
+.topbar-kicker{font-size:10px;letter-spacing:.13em;text-transform:uppercase;color:#80928d;margin-bottom:4px}
+.topbar-actions{display:flex;align-items:center;gap:10px}
+.create-button{border-radius:10px;padding:11px 15px;background:linear-gradient(135deg,#398f7e,#2e786b);box-shadow:0 5px 12px #388a7b25}
+.user-chip{display:flex;align-items:center;gap:9px;padding:5px 8px 5px 5px;border:1px solid #e5eeeb;border-radius:12px;background:#fff}
+.user-avatar{height:32px;width:32px;border-radius:10px;background:#e1f1ed;color:#27796b;display:grid;place-items:center;font-weight:800}
+.user-details{font-size:12px;line-height:1.35}
+.user-details strong{display:block}
+.user-details span{color:var(--muted)}
+.page-content{min-width:0}
+.card{border-radius:16px;box-shadow:0 10px 30px #24453c0a;padding:22px}
+.dashboard-head{padding:8px 2px 2px}
+.dashboard-head h2{font-size:30px;letter-spacing:-.03em}
+.dash-metrics .card{min-height:126px;position:relative;overflow:hidden}
+.dash-metrics .card:after{content:"";position:absolute;width:72px;height:72px;border-radius:50%;right:-25px;top:-24px;background:#e6f4f0}
+.dash-metrics .metric strong{font-size:32px;letter-spacing:-.04em}
+.dash-grid>.card{min-height:280px}
+.tabs{display:none}
+.actions{flex-wrap:wrap}
+.side-nav button.active .nav-icon{color:#267566}
+@media(max-width:900px){.shell{padding:14px}.app-layout{grid-template-columns:1fr;gap:12px;min-height:0}.sidebar{position:static;height:auto;min-height:0;padding:12px;border-radius:14px}.sidebar-brand{padding:3px 7px 10px}.side-label,.sidebar-bottom{display:none}.side-nav{display:flex;overflow-x:auto;padding:2px}.side-nav button{width:auto;white-space:nowrap;padding:9px 11px}.side-nav button.active{box-shadow:inset 0 -3px #429987}.app-topbar{margin-bottom:14px}.page-content .top{align-items:flex-start}}
+@media(max-width:600px){.shell{padding:9px}.app-topbar{padding:11px;min-height:62px}.topbar-kicker{display:none}.topbar-title{font-size:15px}.user-details{display:none}.user-chip{padding:4px}.create-button{padding:9px 10px;font-size:12px}.card{padding:16px}.dashboard-head h2{font-size:25px}.dash-metrics{gap:9px}.dash-metrics .metric strong{font-size:25px}.progress-item{grid-template-columns:96px 1fr 25px}.attention-row{align-items:flex-start}.attention-badge{font-size:10px}}
+.workspace-open{overflow:hidden}
+.app-layout{height:calc(100vh - 44px);min-height:0;overflow:hidden;transition:grid-template-columns .2s ease}
+.app-layout.sidebar-collapsed{grid-template-columns:82px minmax(0,1fr)}
+.sidebar{position:static;height:100%;min-height:0;overflow:visible}
+.app-main{height:100%;display:flex;flex-direction:column;overflow:hidden}
+.page-content{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:0 8px 18px 0;scrollbar-gutter:stable}
+.sidebar-brand{align-items:center}
+.collapse-toggle{margin-left:auto;flex:0 0 32px;width:32px;height:32px;padding:0;border-radius:9px;background:#f0f7f5;color:#52746c;font-size:19px;line-height:1}
+.collapse-toggle:hover{background:#e3f1ed;color:#267566}
+.side-nav{flex:1;align-content:start}
+.nav-text{white-space:nowrap}
+.sidebar-collapsed .sidebar{padding:16px 10px;align-items:center}
+.sidebar-collapsed .sidebar-brand{width:100%;padding:0 0 18px;display:flex;flex-direction:column;gap:9px}
+.sidebar-collapsed .brand-name,.sidebar-collapsed .side-label,.sidebar-collapsed .sidebar-bottom,.sidebar-collapsed .nav-text{display:none}
+.sidebar-collapsed .collapse-toggle{margin:0}
+.sidebar-collapsed .side-nav{width:100%;gap:7px}
+.sidebar-collapsed .side-nav button{justify-content:center;padding:10px 6px;position:relative}
+.sidebar-collapsed .side-nav button.active{border-radius:8px;box-shadow:none;border-color:#b8ddd4;background:#e6f4f0}
+.nav-tooltip{display:none;position:fixed;z-index:10000;padding:8px 11px;border-radius:8px;background:#203a35;color:#fff;font-size:12px;font-weight:600;white-space:nowrap;box-shadow:0 6px 18px #142c2733;pointer-events:none;transform:translateY(-50%)}
+@media(max-width:900px){.workspace-open{overflow:auto}.app-layout,.app-layout.sidebar-collapsed{height:auto;min-height:0;overflow:visible;grid-template-columns:1fr}.sidebar,.sidebar-collapsed .sidebar{position:static;height:auto;min-height:0;overflow:visible;align-items:stretch}.sidebar-collapsed .sidebar-brand{width:auto;display:flex;flex-direction:row;padding:3px 7px 10px}.sidebar-collapsed .brand-name{display:block}.sidebar-collapsed .side-nav{width:auto}.sidebar-collapsed .side-nav button{justify-content:flex-start}.sidebar-collapsed .nav-text{display:inline}.app-main{height:auto;overflow:visible}.page-content{overflow:visible;padding:0 0 16px;scrollbar-gutter:auto}.nav-tooltip{display:none!important}}
+.app-layout{transition:grid-template-columns .62s cubic-bezier(.22,1,.36,1)}
+.app-layout.sidebar-collapsed{grid-template-columns:92px minmax(0,1fr)}
+.sidebar,.sidebar-brand,.brand-mark,.side-nav button,.collapse-toggle{transition:padding .48s cubic-bezier(.22,1,.36,1),background-color .25s ease,border-radius .4s cubic-bezier(.22,1,.36,1),transform .4s cubic-bezier(.22,1,.36,1)}
+.sidebar-collapsed .sidebar{padding:16px 6px}
+.sidebar-collapsed .sidebar-brand{width:100%;padding:0 0 18px;display:flex;flex-direction:row;justify-content:flex-start;gap:6px}
+.sidebar-collapsed .brand-mark{width:28px;height:28px;flex:0 0 28px}
+.sidebar-collapsed .collapse-toggle{width:28px;height:28px;flex-basis:28px;flex-shrink:0;font-size:17px}
+.nav-text{display:inline-block;max-width:160px;opacity:1;overflow:hidden;transition:max-width .58s cubic-bezier(.22,1,.36,1),opacity .32s ease}
+.sidebar-collapsed .nav-text{display:inline-block;max-width:0;opacity:0}
+.brand-name{display:inline-block;max-width:110px;opacity:1;overflow:hidden;white-space:nowrap;pointer-events:none;transition:max-width .58s cubic-bezier(.22,1,.36,1),opacity .3s ease}
+.sidebar-collapsed .brand-name{display:inline-block;max-width:0;opacity:0}
+.nav-icon{flex:0 0 20px}
+.timeline-footer{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:14px 4px 2px;color:var(--muted);font-size:12px}
+.timeline-pages{display:flex;align-items:center;gap:8px}
+.timeline-pages select{padding:8px;border:1px solid var(--line);border-radius:8px;background:white;color:var(--ink)}
+@media(max-width:900px){.app-layout.sidebar-collapsed{grid-template-columns:1fr}.sidebar-collapsed .sidebar-brand{width:auto;display:flex;flex-direction:row;justify-content:flex-start;gap:11px;padding:3px 7px 10px}.sidebar-collapsed .brand-mark{width:38px;height:38px;flex-basis:38px}.sidebar-collapsed .collapse-toggle{width:32px;height:32px;flex-basis:32px}.sidebar-collapsed .brand-name{max-width:110px;opacity:1}.sidebar-collapsed .nav-text{max-width:160px;opacity:1}}
+
+/* ============================================================================
+ * CSS 4. MÀN HÌNH ĐĂNG NHẬP
+ * ========================================================================== */
+.login-open{background:#f4f8f6}
+.login-open .shell{max-width:none;min-height:100vh;padding:0}
+.login-screen{min-height:100vh;display:grid;place-items:center;padding:38px;background-image:radial-gradient(#cdded9 0.7px,transparent 0.7px);background-size:22px 22px}
+.login-panel{width:min(980px,100%);min-height:560px;display:grid;grid-template-columns:1.04fr .96fr;background:#fff;border:1px solid #dce9e5;border-radius:24px;overflow:hidden;box-shadow:0 24px 80px #294a4012}
+.login-story{position:relative;overflow:hidden;padding:48px;background:linear-gradient(145deg,#e5f3ef,#f2f8f5);display:flex;flex-direction:column}
+.login-brand{display:flex;align-items:center;gap:11px;font-weight:800;font-size:18px}
+.login-brand .brand-mark{width:40px;height:40px}
+.login-eyebrow{margin-top:72px;font-size:11px;letter-spacing:.16em;color:#648078;font-weight:700;text-transform:uppercase}
+.login-story h1{font-size:36px;line-height:1.18;letter-spacing:-.045em;max-width:390px;margin:17px 0 14px;color:#203632}
+.login-story p{color:#637974;line-height:1.7;max-width:360px;margin:0}
+.login-preview{position:relative;margin-top:auto;margin-left:10px;margin-right:0;padding:18px 20px;background:#ffffffd9;border:1px solid #dce9e5;border-radius:15px;box-shadow:0 12px 28px #284c4110;transform:rotate(-2deg);max-width:370px}
+.preview-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;font-size:11px;font-weight:700;color:#526a64}
+.preview-dot{width:7px;height:7px;display:inline-block;border-radius:50%;background:#48a184;margin-right:6px}
+.preview-task{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid #edf2f0;font-size:12px;color:#465a55}
+.preview-check{width:15px;height:15px;border:1px solid #bdd4cd;border-radius:5px;display:grid;place-items:center;color:#328a72;font-size:10px}
+.preview-task:last-child .preview-check{background:#e5f4ee;border-color:#a8d5c3}
+.login-form-side{display:grid;place-items:center;padding:48px}
+.login-form{width:min(360px,100%)}
+.login-form h2{margin:0 0 8px;font-size:27px;letter-spacing:-.035em;color:#21332f}
+.login-form .login-caption{margin:0 0 28px;color:#7a8985;line-height:1.6}
+.login-form .field{margin:18px 0}
+.login-form .field label{font-size:12px;font-weight:700;color:#52635e}
+.login-form .field input{height:47px;border:1px solid #dbe6e2;border-radius:10px;padding:0 13px;outline:none;transition:border-color .18s,box-shadow .18s}
+.login-form .field input:focus{border-color:#61a997;box-shadow:0 0 0 3px #5eaa961c}
+.login-form .field input::placeholder{color:#aab6b2}
+.password-wrap{display:flex;align-items:center;border:1px solid #dbe6e2;border-radius:10px;transition:border-color .18s,box-shadow .18s}
+.password-wrap:focus-within{border-color:#61a997;box-shadow:0 0 0 3px #5eaa961c}
+.password-wrap input{flex:1;min-width:0;border:0!important;box-shadow:none!important}
+.password-toggle{background:transparent;color:#71827d;padding:8px 12px;font-size:12px}
+.login-submit{width:100%;height:48px;margin-top:7px;border-radius:10px;background:#317d6e;box-shadow:0 7px 16px #317d6e22}
+.login-submit:hover{background:#286e61}
+.login-error{padding:11px 13px;border:1px solid #f0d6d2;background:#fff7f5;color:#a74f45;border-radius:9px;font-size:13px;margin:-8px 0 16px}
+.login-foot{margin-top:22px;text-align:center;color:#98a5a1;font-size:11px}
+.login-separator{display:flex;align-items:center;gap:11px;margin-top:20px;color:#a1aca8;font-size:11px}
+.login-separator:before,.login-separator:after{content:"";height:1px;background:#e8eeeb;flex:1}
+@media(max-width:760px){.login-screen{padding:18px}.login-panel{grid-template-columns:1fr;max-width:480px;min-height:0;border-radius:20px}.login-story{padding:24px 26px 22px}.login-brand{font-size:16px}.login-eyebrow{margin-top:30px}.login-story h1{font-size:26px;margin:10px 0}.login-story p{font-size:13px}.login-preview{display:none}.login-form-side{padding:30px 26px 34px}.login-form h2{font-size:24px}.login-form .login-caption{margin-bottom:20px}}
+/* ============================================================================
+ * CSS 5. CHẾ ĐỘ TỐI (DARK THEME) & NÚT CHUYỂN GIAO DIỆN
+ * ========================================================================== */
+:root[data-theme="dark"]{color-scheme:dark;--ink:#e6efeb;--muted:#a3b2ac;--blue:#6dc1aa;--bg:#101815;--line:#2c3a35;--green:#6bc79c;--red:#f18b82;--surface:#19231f;--surface-2:#202c27;--surface-3:#25332d;--border-dark:#34443d;--shadow-dark:0 12px 32px #00000030}
+:root[data-theme="dark"] body,:root[data-theme="dark"] body.workspace-open,:root[data-theme="dark"] body.login-open{background:#101815;color:var(--ink)}
+:root[data-theme="dark"] .card,:root[data-theme="dark"] .sidebar,:root[data-theme="dark"] .app-topbar,:root[data-theme="dark"] .user-chip,:root[data-theme="dark"] .dialog,:root[data-theme="dark"] .login-panel,:root[data-theme="dark"] .login-preview,:root[data-theme="dark"] .attention-row,:root[data-theme="dark"] .task-card,:root[data-theme="dark"] .day{background:var(--surface);border-color:var(--border-dark);color:var(--ink);box-shadow:var(--shadow-dark)}
+:root[data-theme="dark"] .team-chip,:root[data-theme="dark"] .kanban-col,:root[data-theme="dark"] .dayhead{background:var(--surface-2);border-color:var(--border-dark);color:var(--muted)}
+:root[data-theme="dark"] .tabs,:root[data-theme="dark"] .toolbar input,:root[data-theme="dark"] .toolbar select,:root[data-theme="dark"] .field input,:root[data-theme="dark"] .field select,:root[data-theme="dark"] .field textarea,:root[data-theme="dark"] .timeline-pages select{background:var(--surface-2);border-color:var(--border-dark);color:var(--ink)}
+:root[data-theme="dark"] .side-nav button{color:#b0c0b9}
+:root[data-theme="dark"] .side-nav button:hover{background:#26352f;color:#d7eee5}
+:root[data-theme="dark"] .side-nav button.active{background:#233a32;color:#8bd3bb;box-shadow:inset 3px 0 #68b99f}
+:root[data-theme="dark"] .brand-name,:root[data-theme="dark"] .brand span{color:#84d2b9}
+:root[data-theme="dark"] .user-avatar{background:#284239;color:#9ce0c8}
+:root[data-theme="dark"] button.secondary,:root[data-theme="dark"] .collapse-toggle{background:#293731;color:#d3e1db}
+:root[data-theme="dark"] button.secondary:hover,:root[data-theme="dark"] .collapse-toggle:hover{background:#35473f}
+:root[data-theme="dark"] button.danger{background:#442c2b;color:#ffa49c}
+:root[data-theme="dark"] .create-button,:root[data-theme="dark"] .login-submit{background:#378a74;color:#fff}
+:root[data-theme="dark"] .event{background:#293a51;color:#c6d8ff;border-color:#789ad6}
+:root[data-theme="dark"] .event[data-status="Hoàn thành"]{background:#203e32;border-color:#58ae83;color:#c3f0d6}
+:root[data-theme="dark"] .event[data-status="Đang chờ"]{background:#493b25;border-color:#c99e54;color:#ffe2a8}
+:root[data-theme="dark"] .gcal-event{background:#493b25;color:#ffe2a8;border-color:#d4aa5d}
+:root[data-theme="dark"] .kanban-head{background:#293731;color:var(--ink)}
+:root[data-theme="dark"] .kanban-head.k0{background:#493b25}
+:root[data-theme="dark"] .kanban-head.k1{background:#293a51}
+:root[data-theme="dark"] .kanban-head.k2{background:#493329}
+:root[data-theme="dark"] .kanban-head.k3{background:#203e32}
+:root[data-theme="dark"] .progress-track,:root[data-theme="dark"] .bartrack{background:#2a3731}
+:root[data-theme="dark"] .progress-fill{filter:saturate(.82) brightness(1.1)}
+:root[data-theme="dark"] .donut:before{background:var(--surface)}
+:root[data-theme="dark"] .attention-badge{background:#493b25;color:#ffe2a8}
+:root[data-theme="dark"] .attention-badge.overdue{background:#492d2a;color:#ffb4ad}
+:root[data-theme="dark"] .attention-badge.priority{background:#493329;color:#ffc0a4}
+:root[data-theme="dark"] .pill{background:#2b3832;color:#d4e1dc}
+:root[data-theme="dark"] .pill.done{background:#203e32;color:#9ae0b7}
+:root[data-theme="dark"] .pill.late{background:#492d2a;color:#ffb4ad}
+:root[data-theme="dark"] .login-screen{background-color:#101815;background-image:radial-gradient(#2a3933 .7px,transparent .7px)}
+:root[data-theme="dark"] .login-panel{background:var(--surface);border-color:var(--border-dark)}
+:root[data-theme="dark"] .login-story{background:linear-gradient(145deg,#1d3029,#1a2621)}
+:root[data-theme="dark"] .login-story h1,:root[data-theme="dark"] .login-form h2{color:#e8f2ee}
+:root[data-theme="dark"] .login-story p,:root[data-theme="dark"] .login-form .login-caption,:root[data-theme="dark"] .login-form .field label{color:#a8b8b0}
+:root[data-theme="dark"] .login-form .field input,:root[data-theme="dark"] .password-wrap{background:#202c27;border-color:#3a4b43;color:var(--ink)}
+:root[data-theme="dark"] .login-form .field input::placeholder{color:#87978f}
+:root[data-theme="dark"] .login-preview{background:#202c27;border-color:#3a4b43}
+:root[data-theme="dark"] .preview-task{border-color:#34443d;color:#c5d2cc}
+:root[data-theme="dark"] .preview-top{color:#b7c8c0}
+:root[data-theme="dark"] .login-separator:before,:root[data-theme="dark"] .login-separator:after{background:#34443d}
+:root[data-theme="dark"] .login-error{background:#402b29;border-color:#64403b;color:#ffb4ad}
+:root[data-theme="dark"] th,:root[data-theme="dark"] .muted{color:var(--muted)}
+:root[data-theme="dark"] td,:root[data-theme="dark"] th,:root[data-theme="dark"] .history-row,:root[data-theme="dark"] .userline{border-color:var(--border-dark)}
+:root[data-theme="dark"] .modal{background:#0009}
+:root[data-theme="dark"] .toast{background:#e1eee8;color:#17231e}
+:root[data-theme="dark"] .nav-tooltip{background:#e1eee8;color:#17231e}
+:root[data-theme="dark"] .team-chip span{color:var(--muted)}
+:root{--chart-track:#e5efec}
+:root[data-theme="dark"]{--chart-track:#33433c}
+:root[data-theme="dark"] .timeline th:first-child,:root[data-theme="dark"] .timeline td:first-child{background:var(--surface)}
+:root[data-theme="dark"] .dash-metrics .card:after{background:#263a32}
+:root[data-theme="dark"] .calendar-title,:root[data-theme="dark"] .dashboard-head h2,:root[data-theme="dark"] h2,:root[data-theme="dark"] h3{color:var(--ink)}
+:root[data-theme="dark"] .toolbar select option,:root[data-theme="dark"] .field select option{background:var(--surface-2);color:var(--ink)}
+:root[data-theme="dark"] .gcal-time{color:#ffe2a8}
+.theme-toggle{display:flex;align-items:center;gap:7px;padding:9px 11px;border:1px solid var(--line);border-radius:10px;background:#fff;color:#53655f;font-size:12px;font-weight:700;white-space:nowrap}
+.theme-toggle:hover{background:#f1f7f5}
+.theme-toggle-icon{font-size:16px;line-height:1}
+.theme-dark .theme-toggle{background:#25332d;border-color:#3a4b43;color:#dbe8e2}
+.theme-dark .theme-toggle:hover{background:#2f4038}
+body,.card,.sidebar,.app-topbar,.login-panel,.login-story,.login-preview,.day,.task-card,.attention-row,.dialog{transition:background-color .22s ease,color .22s ease,border-color .22s ease,box-shadow .22s ease}
+.login-theme-toggle{display:none;position:fixed;z-index:20;top:22px;right:24px}
+.login-open .login-theme-toggle{display:flex}
+@media(max-width:600px){.theme-toggle{padding:8px 9px}.theme-toggle-label{display:none}}
+@media(max-width:600px){.login-theme-toggle{top:12px;right:12px}}
+.logout-button{background:transparent;color:var(--muted);border:1px solid var(--line);transition:background-color .18s ease,color .18s ease,border-color .18s ease}
+.logout-button:hover{background:#c94343;color:#fff;border-color:#c94343}
+.calendar-project-link{display:inline-flex;align-items:center;gap:6px;margin:0 0 12px;padding:8px 11px;border:1px solid var(--line);border-radius:9px;color:#327c70;text-decoration:none;font-size:12px;font-weight:700;transition:background-color .18s ease,color .18s ease,border-color .18s ease}
+.calendar-project-link:hover{background:#e3f2ed;border-color:#95c8b9;color:#226e62}
+:root[data-theme="dark"] .calendar-project-link{color:#91d7bf;border-color:var(--border-dark)}
+:root[data-theme="dark"] .calendar-project-link:hover{background:#263b32;color:#b6f0da}
+@media(max-width:800px){.dash-grid{grid-template-columns:1fr}.donut-wrap{flex-wrap:wrap}}
+@media(max-width:900px){.shell{padding:18px}.kanban{grid-template-columns:repeat(4,250px)}}
+
+/* ============================================================================
+ * CSS 6. BỘ LỌC NÂNG CAO, THÔNG BÁO & SAO LƯU
+ * ========================================================================== */
+.advanced-filters{display:flex;align-items:end;gap:10px;flex-wrap:wrap;margin:0 0 14px;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--surface,#fff)}
+.advanced-filters select,.advanced-filters input{min-width:135px;padding:9px;border:1px solid var(--line);border-radius:8px;background:var(--surface,#fff);color:var(--ink)}
+.advanced-filters label{display:grid;gap:5px;color:var(--muted);font-size:12px}
+.quick-status{max-width:150px;padding:7px;border:1px solid var(--line);border-radius:8px;background:var(--surface,#fff);color:var(--ink)}
+.notification-list{display:grid;gap:9px}
+.notification-item{width:100%;display:flex;align-items:center;gap:12px;padding:14px;text-align:left;background:var(--surface,#fff);color:var(--ink);border:1px solid var(--line);border-radius:12px}
+.notification-item:hover{border-color:#83b8aa;background:#f4faf8}
+.notification-icon{width:34px;height:34px;flex:0 0 34px;display:grid;place-items:center;border-radius:11px;background:#fff0cf;color:#795817;font-weight:800}
+.notification-item.overdue .notification-icon{background:#fee7e4;color:#b43e3e}
+.notification-item.assigned .notification-icon{background:#e4efff;color:#4566b0}
+.notification-copy{display:grid;gap:5px;min-width:0}
+.notification-copy span{font-size:12px;color:var(--muted)}
+.notification-arrow{margin-left:auto;font-size:21px;color:var(--muted)}
+.backup-card{margin-top:16px}
+.backup-upload{display:inline-flex;align-items:center;padding:10px 14px;border-radius:9px;background:#edf4f1;color:var(--ink);font-weight:600;cursor:pointer}
+.backup-upload input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+:root[data-theme="dark"] .advanced-filters,:root[data-theme="dark"] .notification-item{background:var(--surface)}
+:root[data-theme="dark"] .notification-item:hover{background:var(--surface-2)}
+:root[data-theme="dark"] .backup-upload{background:var(--surface-2);color:var(--ink)}
+@media(max-width:700px){.app-topbar{align-items:flex-start}.topbar-actions{gap:6px;flex-wrap:wrap;justify-content:flex-end}.page-content .card{padding:14px}.page-content .top{flex-wrap:wrap}.page-content .top .actions{width:100%}.page-content .top .actions button{flex:1}.advanced-filters{align-items:stretch}.advanced-filters select,.advanced-filters label,.advanced-filters input{width:100%;min-width:0}.tablewrap{margin:0 -4px}.tablewrap th,.tablewrap td{padding:8px 6px;font-size:12px}.quick-status{min-width:118px;max-width:125px}.actions button{padding:7px;font-size:11px}.modal{align-items:flex-end;padding:8px}.dialog{width:100%;max-height:94vh;padding:16px;border-radius:18px 18px 8px 8px}.notification-item{padding:11px}.backup-card .actions{display:grid;grid-template-columns:1fr}.backup-upload{justify-content:center}}
+.render-error{padding:12px;background:#fff0f0;color:#9d2f2f;border-radius:8px;white-space:pre-wrap;overflow-wrap:anywhere}
+:root[data-theme="dark"] .render-error{background:#442c2b;color:#ffb4ad}
+
+/* ============================================================================
+ * CSS 7. GIAO DIỆN MOBILE & LỊCH DI ĐỘNG
+ * ========================================================================== */
+@media (max-width:760px),(max-device-width:760px),(orientation:portrait){
+ html,body{min-height:100%;-webkit-text-size-adjust:100%}
+ .login-screen{min-height:100svh;place-items:start center;padding:calc(18px + env(safe-area-inset-top)) 14px calc(20px + env(safe-area-inset-bottom));background-size:18px 18px}
+ .login-panel{width:min(100%,480px);grid-template-columns:minmax(0,1fr);min-height:0;border-radius:20px}
+ .login-story{padding:20px 22px 14px;min-height:0}.login-brand{font-size:15px}.login-brand .brand-mark{width:34px;height:34px}
+ .login-eyebrow{margin-top:21px;font-size:10px}.login-story h1{font-size:25px;line-height:1.15;margin:8px 0}.login-story p{font-size:13px;line-height:1.5}
+ .login-preview{display:none}.login-form-side{padding:22px 22px 25px}.login-form{width:100%}.login-form h2{font-size:23px}.login-form .login-caption{margin-bottom:16px}
+ .login-form .field{margin:14px 0}.login-form .field input,.password-wrap input{min-height:48px;font-size:16px}.login-submit{width:100%;min-height:48px}.login-theme-toggle{top:calc(10px + env(safe-area-inset-top));right:10px;z-index:3}
+ .workspace-open{overflow:auto}.shell{padding:10px 10px calc(18px + env(safe-area-inset-bottom))}
+ .app-layout,.app-layout.sidebar-collapsed{height:auto;min-height:0;overflow:visible;grid-template-columns:minmax(0,1fr);gap:10px}
+ .sidebar,.sidebar-collapsed .sidebar{height:auto;min-height:0;padding:10px;border-radius:14px;overflow:hidden}
+ .sidebar-brand,.sidebar-collapsed .sidebar-brand{padding:0 2px 9px;display:flex;flex-direction:row;justify-content:flex-start;gap:9px}
+ .brand-mark,.sidebar-collapsed .brand-mark{width:32px;height:32px;flex-basis:32px}.brand-name,.sidebar-collapsed .brand-name{display:inline-block;max-width:110px;opacity:1}
+ .collapse-toggle,.sidebar-collapsed .collapse-toggle{margin-left:auto;width:34px;height:34px;flex-basis:34px}
+ .side-label,.sidebar-bottom{display:none}.side-nav,.sidebar-collapsed .side-nav{display:flex;width:100%;gap:5px;overflow-x:auto;overscroll-behavior-x:contain;padding:2px 1px 7px;scrollbar-width:none}
+ .side-nav::-webkit-scrollbar{display:none}.side-nav button,.sidebar-collapsed .side-nav button{flex:0 0 auto;width:auto;min-height:42px;padding:8px 10px;justify-content:flex-start;gap:7px;white-space:nowrap}
+ .nav-icon{flex-basis:18px}.nav-text,.sidebar-collapsed .nav-text{display:inline-block;max-width:160px;opacity:1}
+ .app-main,.app-main .page-content{height:auto;overflow:visible;min-width:0;padding:0;scrollbar-gutter:auto}
+ .app-topbar{position:sticky;top:0;z-index:4;min-height:58px;padding:9px 11px;margin-bottom:10px;border-radius:12px;backdrop-filter:blur(12px)}
+ .topbar-kicker{display:none}.topbar-title{font-size:15px}.topbar-actions{gap:6px}.user-details{display:none}.create-button{min-height:40px;padding:8px 10px}
+ .page-content .card{padding:13px;border-radius:13px}.page-content .top{gap:8px;margin-bottom:12px}
+ .grid,.dash-metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.dash-grid{grid-template-columns:minmax(0,1fr);gap:10px;margin:10px 0}.dash-grid>.card{min-height:0}
+ .toolbar{align-items:stretch}.toolbar input,.toolbar select{flex:1 1 140px;min-width:0;min-height:42px}
+ .advanced-filters{display:grid;grid-template-columns:1fr 1fr;gap:8px}.advanced-filters select,.advanced-filters label,.advanced-filters input{width:100%;min-width:0}.advanced-filters label{display:flex;flex-direction:column;gap:4px}
+ .tablewrap{overflow:visible;margin:0}.tablewrap table{display:block;min-width:0;width:100%}.tablewrap thead{display:none}.tablewrap tbody{display:grid;gap:10px}.tablewrap tr{display:grid;grid-template-columns:1fr 1fr;gap:7px;padding:11px;border:1px solid var(--line);border-radius:12px;background:var(--surface,#fff)}
+ .tablewrap td{display:block;min-width:0;padding:3px;border:0;font-size:12px;overflow-wrap:anywhere}.tablewrap td:first-child,.tablewrap td:last-child{grid-column:1/-1}.tablewrap td:first-child{font-size:14px}.tablewrap td:last-child .actions{gap:6px}.tablewrap td:last-child .actions button{min-height:38px;flex:1}
+ .quick-status{max-width:100%;min-height:38px}.calendarwrap{overflow-x:auto}.calendar{min-width:560px}.day{min-height:88px;padding:5px}.event{font-size:10px;white-space:normal;overflow-wrap:anywhere}
+ .kanban{grid-template-columns:repeat(4,minmax(245px,1fr));overflow-x:auto}.timeline{overflow:auto}.timeline table{min-width:900px}
+ .date-filters{display:grid;grid-template-columns:1fr 1fr;align-items:end}.date-filters .field{min-width:0}.date-filters input{width:100%;min-height:42px}
+ .modal{align-items:flex-end;padding:0}.dialog{width:100%;max-height:92svh;padding:18px 16px calc(16px + env(safe-area-inset-bottom));border-radius:18px 18px 0 0}
+ button,.backup-upload{min-height:40px}.toast{left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));max-width:none}
+}/* App-like phone experience */
+@media (max-width:760px),(max-device-width:760px),(orientation:portrait){
+ body{font-size:15px}
+ .login-open .shell{width:100%;padding:0}.login-screen{padding:16px 12px calc(18px + env(safe-area-inset-bottom));place-items:center}
+ .login-panel{width:100%;border-radius:22px}.login-story{padding:22px 20px 16px}.login-story h1{font-size:27px}.login-form-side{padding:24px 20px 28px}
+ .workspace-open{overflow:auto}.shell{width:100%;max-width:none;padding:0 12px calc(86px + env(safe-area-inset-bottom))}
+ .app-layout,.app-layout.sidebar-collapsed{display:block;height:auto;min-height:100svh;overflow:visible}
+ .sidebar,.sidebar-collapsed .sidebar{position:fixed;z-index:20;top:auto;left:0;right:0;bottom:0;width:100%;height:auto;min-height:0;margin:0;padding:7px 8px calc(7px + env(safe-area-inset-bottom));border:0;border-top:1px solid var(--line);border-radius:16px 16px 0 0;background:var(--surface,#fff);box-shadow:0 -8px 28px #183c3218;overflow:hidden}
+ .sidebar-brand,.sidebar-collapsed .sidebar-brand,.side-label,.sidebar-bottom{display:none!important}
+ .side-nav,.sidebar-collapsed .side-nav{display:flex;width:100%;max-width:100%;gap:4px;overflow-x:auto;overflow-y:hidden;padding:0 0 2px;scroll-snap-type:x proximity;scrollbar-width:none;overscroll-behavior-x:contain}
+ .side-nav::-webkit-scrollbar{display:none}.side-nav button,.sidebar-collapsed .side-nav button{flex:0 0 72px;min-width:72px;width:72px;min-height:58px;padding:5px 2px;display:flex;flex-direction:column;justify-content:center;gap:3px;border-radius:11px;text-align:center;scroll-snap-align:start}
+ .nav-icon{width:auto;flex:0 0 auto;font-size:19px;line-height:22px}.nav-text,.sidebar-collapsed .nav-text{display:block;max-width:68px;opacity:1;font-size:10px;line-height:12px;white-space:nowrap;text-overflow:ellipsis}
+ .sidebar .side-nav .side-label{display:none!important}
+ .app-main,.app-main .page-content{height:auto;overflow:visible;padding:0;min-width:0}
+ .app-topbar{position:sticky;top:0;z-index:10;margin:0 -12px 12px;padding:11px 14px;border-width:0 0 1px;border-radius:0;min-height:58px;background:var(--surface,#fff);box-shadow:0 3px 14px #183c320c}
+ .topbar-title{font-size:17px}.topbar-actions{gap:6px}.topbar-actions .logout-button{padding:8px 10px;min-height:40px}.create-button{min-height:42px}
+ .page-content .card{padding:16px;border-radius:16px}.page-title{font-size:24px}.dashboard-head h2{font-size:26px}
+ .toolbar input,.toolbar select,.advanced-filters select,.advanced-filters input,.date-filters input{font-size:16px;min-height:44px}
+ .tablewrap tr{padding:13px}.tablewrap td{font-size:13px}.tablewrap td:first-child{font-size:15px}.tablewrap td:last-child .actions button{min-height:42px}
+ .modal{z-index:50}.toast{z-index:60}
+}/* Dedicated phone screens: use the available viewport instead of desktop card widths */
+@media (max-width:760px),(max-device-width:760px),(orientation:portrait){
+ html,body,#app,.login-open .shell{width:100%;max-width:none;margin:0}
+ .login-open .shell{padding:0}
+ .login-screen{width:100%;min-height:100svh;padding:18px 14px calc(22px + env(safe-area-inset-bottom));display:flex;align-items:center;justify-content:center}
+ .login-panel{width:100%!important;max-width:none!important;min-height:0;display:block;border-radius:22px;box-shadow:0 14px 40px #294a4012}
+ .login-story{padding:22px 20px 12px;background:transparent;overflow:visible}
+ .login-brand{font-size:17px}.login-brand .brand-mark{width:40px;height:40px}
+ .login-eyebrow,.login-story h1,.login-story>p,.login-preview{display:none!important}
+ .login-form-side{display:block;padding:14px 20px 24px}
+ .login-form{width:100%;max-width:none}.login-form h2{font-size:25px;margin-bottom:7px}.login-form .login-caption{font-size:15px;margin-bottom:22px}
+ .login-form .field{margin:17px 0}.login-form .field label{font-size:14px}.login-form .field input,.password-wrap input{height:54px;min-height:54px;font-size:16px}
+ .password-wrap{min-height:54px}.password-toggle{min-height:44px}.login-submit{width:100%;min-height:54px;font-size:16px}
+ .login-separator,.login-help{font-size:13px}
+ .workspace-open .shell{width:100%;max-width:none;padding-left:0;padding-right:0}
+ .app-main{width:100%;max-width:none}.page-content{width:100%;max-width:none;padding-left:12px!important;padding-right:12px!important}
+ .app-topbar{width:100%;margin-left:0;margin-right:0}
+ .page-content .card{width:100%;max-width:none}
+}/* Mobile calendar inspired by the supplied day-view reference */
+.mobile-calendar-screen{display:none}
+@media (max-width:760px),(max-device-width:760px),(orientation:portrait){
+ .workspace-open.calendar-open .app-topbar{display:none}
+ .calendar-desktop-view{display:none!important}
+ .mobile-calendar-screen{display:block;width:100%;min-height:calc(100svh - 80px);margin:0;background:var(--surface,#fff);color:var(--ink);border-radius:14px;overflow:hidden}
+ .mobile-cal-toolbar{position:sticky;top:0;z-index:12;display:flex;align-items:center;justify-content:space-between;gap:7px;padding:9px;background:#e7efff;border-bottom:1px solid #c7d7f7}
+ .mobile-cal-toolbar button,.mobile-cal-date button,.mobile-cal-bottom button{min-height:44px;border:1px solid #c2d2f0;border-radius:9px;background:#f8faff;color:#315487;font-size:15px;font-weight:700;padding:8px 12px}
+ .mobile-cal-toolbar .mobile-today{white-space:nowrap}.mobile-cal-segment{display:flex;border:1px solid #b9cbed;border-radius:10px;overflow:hidden}
+ .mobile-cal-segment button{border:0;border-radius:0;background:#f8faff;padding:8px 13px}.mobile-cal-segment button+button{border-left:1px solid #c5d5f1}
+ .mobile-cal-segment button.selected{background:#5686d5;color:white}.mobile-cal-icon{width:44px;padding:4px!important;font-size:23px!important}.mobile-cal-icon.add{font-size:27px!important}
+ .mobile-cal-date{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:14px 12px;background:#f1f4fc;border-bottom:1px solid #dce4f4}
+ .mobile-cal-date>div:first-child{display:grid;gap:4px;min-width:0}.mobile-cal-date strong{font-size:21px;text-transform:capitalize}.mobile-cal-date span{font-size:14px;color:var(--muted);text-transform:capitalize}
+ .mobile-cal-arrows{display:flex;flex:0 0 auto}.mobile-cal-arrows button{width:44px;font-size:22px;padding:5px}.mobile-cal-arrows button+button{border-radius:0 9px 9px 0}.mobile-cal-arrows button:first-child{border-radius:9px 0 0 9px}
+ .mobile-cal-events{min-height:190px}.mobile-cal-empty{padding:28px 12px;text-align:center;font-size:18px;border-bottom:1px solid var(--line)}
+ .mobile-cal-event{display:flex;gap:12px;padding:15px 13px;border-bottom:1px solid var(--line);cursor:pointer}.mobile-event-mark{width:5px;flex:0 0 5px;border-radius:5px;background:#4d9b89}.mobile-cal-event[data-status="Hoàn thành"] .mobile-event-mark{background:#45a979}.mobile-cal-event[data-status="Đang chờ"] .mobile-event-mark{background:#dfa842}.mobile-cal-event>div{min-width:0}.mobile-cal-event strong{font-size:16px}.mobile-cal-event p{margin:5px 0;color:var(--muted);font-size:13px}.mobile-cal-event small{color:var(--muted)}
+ .mobile-cal-bottom{display:flex;justify-content:center;gap:12px;padding:18px 12px}.mobile-cal-bottom button{min-width:105px}
+ .mobile-month-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;padding:8px}
+ .mobile-month-weekday{text-align:center;padding:8px 2px;color:var(--muted);font-size:12px;font-weight:700}
+ .mobile-cal-day{height:48px;border:0;border-radius:50%;background:transparent;color:var(--ink);font-size:15px;display:grid;place-items:center;position:relative}
+ .mobile-cal-day.current{background:#dceaff;color:#225ba8;font-weight:800}.mobile-cal-day i{font-style:normal;position:absolute;bottom:1px;font-size:9px;color:#377c6e}
+ .mobile-month-hint{text-align:center;color:var(--muted);padding:12px;font-size:13px}
+}
+/* ============================================================================
+ * CSS 8. TINH CHỈNH DESKTOP, BÌNH LUẬN, CHECKLIST & SIDEBAR THU GỌN
+ * ========================================================================== */
+@media (min-width:1000px) and (orientation:landscape){
+ .workspace-open .shell{width:100%;max-width:1880px;padding:24px 30px}
+ .app-layout{grid-template-columns:252px minmax(0,1fr);gap:24px;height:calc(100vh - 48px);min-height:0}
+ .app-layout.sidebar-collapsed{grid-template-columns:88px minmax(0,1fr)}
+ .sidebar{top:24px;height:calc(100vh - 48px);padding:20px 14px}
+ .sidebar-collapsed .sidebar{padding:18px 8px}
+ .app-main{min-width:0}
+ .app-topbar{min-height:78px;padding:15px 20px;margin-bottom:20px;border-radius:17px}
+ .topbar-title{font-size:19px;letter-spacing:-.02em}
+ .page-content{padding:0 10px 24px 0}
+ .page-content>.card{padding:26px;border-radius:17px}
+ .page-content .page-title{font-size:30px;letter-spacing:-.035em}
+ .page-content .subtitle{margin-bottom:8px}
+ .toolbar{gap:10px;margin:16px 0}
+ .toolbar input,.toolbar select,.advanced-filters select,.advanced-filters input{min-height:42px;border-radius:10px}
+ .advanced-filters{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:0 0 16px}
+ .advanced-filters select{min-width:170px}.advanced-filters label{display:flex;align-items:center;gap:8px;color:var(--muted)}
+ .tablewrap{border:1px solid var(--line);border-radius:13px;background:var(--surface,#fff)}
+ .tablewrap table{min-width:900px}
+ .tablewrap th{position:sticky;top:0;z-index:2;background:var(--surface,#f7fbfa);padding-top:14px;padding-bottom:14px}
+ .tablewrap td{padding-top:13px;padding-bottom:13px}
+ .tablewrap tbody tr{transition:background-color .16s ease}
+ .tablewrap tbody tr:hover{background:#f5faf8}
+ .quick-status{min-width:145px;padding:8px 10px;border:1px solid var(--line);border-radius:9px;background:var(--surface,#fff);color:var(--ink)}
+ .actions button{transition:transform .16s ease,box-shadow .16s ease}.actions button:hover{transform:translateY(-1px);box-shadow:0 4px 12px #233d3514}
+ .calendar-desktop-view .calendarwrap{overflow:auto}
+ .calendar-desktop-view .calendar{gap:3px}
+ .calendar-desktop-view .day{min-height:126px;padding:9px;border-radius:8px}
+ .calendar-desktop-view .event{padding:6px 7px;border-radius:6px;cursor:pointer}
+ .kanban{gap:16px;padding-bottom:8px}
+ .kanban-col{padding:13px;border-radius:13px}
+ .kanban-head{padding:12px;border-radius:10px}
+ .task-card{padding:15px;border-radius:11px;transition:transform .16s ease,box-shadow .16s ease}
+ .task-card:hover{transform:translateY(-2px);box-shadow:0 8px 20px #172b4d12}
+ .timeline table{min-width:1100px}
+ .timeline th{background:var(--surface,#f7fbfa)}
+ .modal .dialog{padding:28px;border-radius:18px}
+}
+.comments-panel{margin-top:24px;padding-top:18px;border-top:1px solid var(--line)}
+.comments-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.comments-heading h3{margin:0;font-size:18px}
+.comments-list{display:grid;gap:10px;max-height:300px;overflow:auto;padding:2px 3px 4px}
+.comment-item{padding:12px 14px;background:#f5faf8;border:1px solid var(--line);border-radius:12px}
+.comment-meta{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:12px}
+.comment-meta time{color:var(--muted);white-space:nowrap}
+.comment-text{margin-top:8px;line-height:1.55;overflow-wrap:anywhere}
+.comments-empty{padding:17px;text-align:center;border:1px dashed var(--line);border-radius:11px;color:var(--muted);font-size:13px}
+.comment-compose{display:grid;justify-items:end;gap:8px;margin-top:12px}
+.comment-compose textarea{width:100%;min-height:76px;padding:11px 12px;border:1px solid var(--line);border-radius:11px;background:var(--surface,#fff);color:var(--ink);resize:vertical;line-height:1.5}
+:root[data-theme="dark"] .comment-item{background:#202c27}
+@media(max-width:700px){.comments-list{max-height:240px}.comment-meta{align-items:flex-start;flex-direction:column;gap:3px}.comment-compose button{width:100%}}
+.checklist-panel{margin-top:22px;padding-top:18px;border-top:1px solid var(--line)}
+.checklist-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.checklist-heading h3{margin:0;font-size:18px}
+.checklist-list{display:grid;gap:5px;max-height:240px;overflow:auto}
+.checklist-item{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 9px;border-radius:9px}
+.checklist-item:hover{background:#f5faf8}
+.checklist-item label{display:flex;align-items:flex-start;gap:10px;flex:1;min-width:0;cursor:pointer;line-height:1.45}
+.checklist-item input{width:18px;height:18px;flex:0 0 18px;margin:1px 0 0;accent-color:#388a7b}
+.checklist-item.is-done label span{text-decoration:line-through;color:var(--muted)}
+.checklist-delete{width:32px;height:32px;padding:0;background:transparent;color:var(--muted);font-size:20px}
+.checklist-delete:hover{background:#fff0f0;color:var(--red)}
+.checklist-compose{display:flex;gap:8px;margin-top:10px}
+.checklist-compose input{min-width:0;flex:1;padding:10px 12px;border:1px solid var(--line);border-radius:9px;background:var(--surface,#fff);color:var(--ink)}
+:root[data-theme="dark"] .checklist-item:hover{background:#202c27}
+@media(max-width:700px){.checklist-compose{align-items:stretch}.checklist-compose input{font-size:16px}.checklist-compose button{white-space:nowrap}}
+.checklist-meter{height:6px;margin:0 0 8px;border-radius:99px;background:#eaf1ee;overflow:hidden}
+.checklist-meter span{display:block;width:0;height:100%;border-radius:inherit;background:#55a991;transition:width .2s ease}
+:root[data-theme="dark"] .checklist-meter{background:#303d36}
+.notification-item.comment .notification-icon{background:#e8eaff;color:#465aa4}
+.brand-toggle{padding:0;border:0;cursor:pointer;appearance:none;-webkit-appearance:none}
+.brand-toggle:focus-visible{outline:3px solid #8bc8bb;outline-offset:3px}
+/* Sidebar thu gọn trên desktop */
+@media (min-width:901px){
+ .app-layout.sidebar-collapsed{grid-template-columns:60px minmax(0,1fr)}
+ .sidebar-collapsed .sidebar{padding:10px 4px}
+ .sidebar-collapsed .sidebar-brand{justify-content:center;gap:0;padding:0 0 6px}
+ .sidebar-collapsed .brand-name{display:none}
+ .sidebar-collapsed .brand-toggle{margin:0 auto}
+ .sidebar-collapsed .side-nav{display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:0;flex:1 1 auto;padding-top:30px}
+ .sidebar-collapsed .side-nav button{width:44px;height:44px;min-height:44px;padding:4px;display:grid;grid-template-columns:1fr;place-items:center;border:1px solid transparent}
+ .sidebar-collapsed .side-nav button.active{border-radius:8px;box-shadow:none;border-color:#b8ddd4;background:#e6f4f0}
+ .sidebar-collapsed .nav-icon{width:20px;margin:0;text-align:center;justify-self:center}
+}/* Sidebar refinement inspired by the supplied navigation reference */
+@media (min-width:901px){
+ .app-layout{grid-template-columns:230px minmax(0,1fr);gap:22px}
+ .app-layout.sidebar-collapsed{grid-template-columns:68px minmax(0,1fr)}
+ .sidebar{padding:18px 12px;border-radius:18px;background:#fff}
+ .sidebar-brand{min-height:42px;padding:0 6px 18px;gap:10px}
+ .brand-toggle{width:36px;height:36px;flex:0 0 36px;border-radius:10px;font-size:18px}
+ .brand-name{font-size:17px;max-width:120px}
+ .side-nav{display:flex;flex-direction:column;gap:5px;flex:1;align-content:initial}
+ .side-nav>.side-label:last-of-type{margin-top:auto}
+ .side-nav button{height:38px;min-height:38px;padding:0 10px;border-radius:9px;gap:11px}
+ .side-nav button.active{box-shadow:none;background:#eaf4ff;color:#3286df}
+ .side-nav button.active .nav-icon{color:#3286df}
+ .nav-icon{font-size:16px}
+ .sidebar-bottom{padding:12px 6px 0}
+ .team-chip{border:0;border-top:1px solid #edf0f3;background:transparent;border-radius:0;padding:14px 4px 2px}
+ .app-layout.sidebar-collapsed .sidebar{padding:14px 7px;align-items:center}
+ .app-layout.sidebar-collapsed .sidebar-brand{width:100%;min-height:0;justify-content:center;padding:0 0 12px}
+ .app-layout.sidebar-collapsed .brand-toggle{width:36px;height:36px;flex-basis:36px}
+ .app-layout.sidebar-collapsed .brand-name{display:none}
+ .app-layout.sidebar-collapsed .side-nav{width:100%;align-items:center;justify-content:flex-start;gap:9px;padding-top:0;flex:1}
+ .app-layout.sidebar-collapsed .side-label{display:none}
+ .app-layout.sidebar-collapsed .side-nav button{width:40px;height:40px;min-height:40px;padding:0;display:grid;place-items:center;border:1px solid transparent;border-radius:10px}
+ .app-layout.sidebar-collapsed .side-nav button.active{background:#eaf4ff;border-color:#dcecff;box-shadow:none}
+ .app-layout.sidebar-collapsed .nav-text,.app-layout.sidebar-collapsed .sidebar-bottom{display:none}
+ .app-layout.sidebar-collapsed .side-nav button[data-nav-id="users"]{margin-top:auto}
+ .app-layout.sidebar-collapsed .side-nav button[data-nav-id="settings"]{margin-bottom:8px}
+ .app-layout.sidebar-collapsed .nav-icon{width:20px;margin:0;text-align:center;justify-self:center}
+}
+:root[data-theme="dark"] .sidebar{background:#192520;border-color:#30423a}
+:root[data-theme="dark"] .side-nav button{color:#adbbb5}
+:root[data-theme="dark"] .side-nav button:hover{background:#22352e;color:#78c7b3}
+:root[data-theme="dark"] .side-nav button.active{background:#203b32;color:#78c7b3;border-color:#2c5649}
+:root[data-theme="dark"] .side-nav button.active .nav-icon{color:#78c7b3}
+:root[data-theme="dark"] .team-chip{border-color:#30423a}
+@media(max-width:900px){
+ .app-layout,.app-layout.sidebar-collapsed{grid-template-columns:1fr}
+ .sidebar{padding:12px;border-radius:14px}
+ .sidebar-brand{min-height:0;padding:3px 7px 10px}
+ .side-nav{display:flex;flex-direction:row;gap:4px}
+ .side-nav>.side-label:last-of-type{margin-top:0}
+ .side-nav button{height:auto;min-height:38px;padding:9px 11px}
+}@media (min-width:901px){
+ .app-layout.sidebar-collapsed .side-nav button{position:relative}
+ .nav-badge{display:none;position:absolute;top:1px;right:1px;min-width:16px;height:16px;padding:0 3px;border:2px solid #fff;border-radius:999px;background:#df4b55;color:#fff;font-size:9px;font-weight:800;line-height:12px;text-align:center;align-items:center;justify-content:center;z-index:2}
+ .app-layout.sidebar-collapsed .nav-badge{display:flex}
+ :root[data-theme="dark"] .nav-badge{border-color:#192520}
+}/* Keep task rows readable on hover in dark mode */
+:root[data-theme="dark"] .tablewrap tbody tr:hover{background:#263a32;color:var(--ink)}
+:root[data-theme="dark"] .tablewrap tbody tr:hover td{background:transparent;color:var(--ink)}
+/* ============================================================================
+ * CSS 9. PHÂN QUYỀN VAI TRÒ, DÒNG THỜI GIAN & BÁO CÁO
+ * ========================================================================== */
+.role-guide{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:14px 0 18px}
+.role-guide-item{padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:#f8fbfa}
+.role-guide-item strong{display:block;font-size:13px;margin-bottom:4px}
+.role-guide-item span{display:block;font-size:12px;color:var(--muted);line-height:1.45}
+.role-badge{display:inline-block;padding:3px 8px;border-radius:99px;font-size:11px;font-weight:700;background:#eef4f1;color:#276b5e;margin-left:6px}
+.role-badge.role-admin{background:#e2eaff;color:#304cb0}
+.role-badge.role-manager{background:#fff0cf;color:#785817}
+.role-badge.role-viewer{background:#f1f3f5;color:#5a6562}
+.role-select{padding:7px 9px;border:1px solid var(--line);border-radius:8px;background:var(--surface,#fff);color:var(--ink);font-size:12px;font-weight:600}
+.field-hint{font-size:11px;color:var(--muted);margin-top:2px}
+:root[data-theme="dark"] .role-guide-item{background:var(--surface-2);border-color:var(--border-dark)}
+:root[data-theme="dark"] .role-badge{background:#233a32;color:#8bd3bb}
+:root[data-theme="dark"] .role-badge.role-admin{background:#293a51;color:#c6d8ff}
+:root[data-theme="dark"] .role-badge.role-manager{background:#493b25;color:#ffe2a8}
+:root[data-theme="dark"] .role-badge.role-viewer{background:#2a3531;color:#b2c0ba}
+:root[data-theme="dark"] .role-select{background:var(--surface-2);border-color:var(--border-dark);color:var(--ink)}
+@media(max-width:900px){.role-guide{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.role-guide{grid-template-columns:1fr}}
+.timeline-controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.timeline-controls select{padding:9px 10px;border:1px solid var(--line);border-radius:9px;background:var(--surface,#fff);color:var(--ink);font-weight:600}
+.timeline-range{font-size:13px;font-weight:700;color:var(--ink);margin-right:4px}
+.timeline-task-btn{background:transparent;color:var(--ink);padding:0;text-align:left;font-weight:700;border-radius:0}
+.timeline-task-btn:hover{color:var(--blue);text-decoration:underline}
+.bartrack{overflow:visible}
+.bar.status-done{background:#55ad84}
+.bar.status-progress{background:#6c8cda}
+.bar.status-waiting{background:#e3b458}
+.bar.status-late{background:#d96666}
+.bar-outside{position:absolute;inset:0;display:flex;align-items:center;padding:0 8px;font-size:10px;color:var(--muted)}
+.timeline-today-line{position:absolute;top:-5px;bottom:-5px;width:2px;background:#d14343;border-radius:2px;pointer-events:none;z-index:2}
+.report-filters{display:flex;gap:10px;align-items:end;flex-wrap:wrap}
+.report-filters .field{margin:0;min-width:150px}
+.report-filters select,.report-filters input{padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface,#fff);color:var(--ink)}
+.report-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:18px 0}
+.report-panel{border:1px solid var(--line);border-radius:12px;padding:16px;background:var(--surface,#fff)}
+.report-panel h3{margin:0 0 12px;font-size:16px}
+.report-list{display:grid;gap:10px}
+.report-item{padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#f8fbfa;cursor:pointer;transition:border-color .16s ease,background-color .16s ease}
+.report-item:hover,.report-item.active{border-color:#61aa9c;background:#edf7f4}
+.report-item-head{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;margin-bottom:6px}
+.report-item-meta{display:flex;gap:10px;flex-wrap:wrap;font-size:11px;color:var(--muted);margin-top:6px}
+.report-item-meta .late-count{color:var(--red);font-weight:700}
+:root[data-theme="dark"] .timeline-controls select,:root[data-theme="dark"] .report-filters select,:root[data-theme="dark"] .report-filters input,:root[data-theme="dark"] .report-panel{background:var(--surface-2);border-color:var(--border-dark);color:var(--ink)}
+:root[data-theme="dark"] .report-item{background:var(--surface);border-color:var(--border-dark)}
+:root[data-theme="dark"] .report-item:hover,:root[data-theme="dark"] .report-item.active{border-color:#6dc1aa;background:#223830}
+@media(max-width:900px){.report-grid{grid-template-columns:1fr}}
+.project-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px}
+.project-card{min-width:0;padding:16px;border:1px solid var(--line);border-radius:12px;background:var(--surface,#fff)}
+.project-card.project-archived{opacity:.78}
+.project-card-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.project-card h3{margin:0 0 9px;font-size:17px}
+.project-card p{min-height:42px;color:var(--muted);line-height:1.5;overflow-wrap:anywhere}
+.project-count{white-space:nowrap;font-size:20px;color:var(--blue)}
+.project-count small{font-size:11px;color:var(--muted)}
+.project-card-actions{display:flex;gap:6px;flex-wrap:wrap}
+:root[data-theme="dark"] .project-card{background:var(--surface-2);border-color:var(--border-dark)}
+.chat-layout{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:14px;min-height:min(720px,calc(100vh - 150px))}
+.chat-panel{display:flex;flex-direction:column;min-height:0}
+.chat-heading,.chat-members-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.chat-heading .page-title{margin-bottom:4px}
+.chat-live-label{display:flex;align-items:center;gap:7px;color:var(--muted);font-size:12px}
+.chat-live-label i,.chat-presence-dot{width:9px;height:9px;flex:0 0 9px;border-radius:50%;background:#aab5b0}
+.chat-live-label i{background:#45a879;box-shadow:0 0 0 4px #45a87920}
+.chat-older-button{align-self:center;margin:10px 0}
+.chat-messages{display:flex;flex:1;flex-direction:column;gap:10px;min-height:240px;max-height:calc(100vh - 370px);overflow:auto;padding:12px 4px;overscroll-behavior:contain}
+.chat-message{max-width:min(82%,620px);align-self:flex-start;padding:10px 13px;border:1px solid var(--line);border-radius:13px 13px 13px 4px;background:#f7faf9;overflow-wrap:anywhere}
+.chat-message.mine{align-self:flex-end;border-color:#c5e1d8;background:#e8f5f0;border-radius:13px 13px 4px 13px}
+.chat-message-meta{display:flex;gap:12px;align-items:center;margin-bottom:5px;font-size:11px;color:var(--muted)}
+.chat-message-meta b{color:var(--ink)}
+.chat-message-text{line-height:1.55;white-space:normal}
+.chat-attachment{display:flex;align-items:center;gap:8px;max-width:100%;margin-top:7px;padding:8px 10px;background:#fff;border:1px solid var(--line);border-radius:8px;color:var(--ink);text-align:left}
+.chat-attachment span:nth-child(2){overflow-wrap:anywhere}
+.chat-attachment small{white-space:nowrap;color:var(--muted)}
+.chat-reaction-row{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin-top:8px}
+.chat-reaction,.chat-react-toggle,.chat-reaction-picker button{min-width:31px;padding:4px 7px;border:1px solid var(--line);border-radius:16px;background:var(--surface,#fff);color:var(--ink);font-size:13px;line-height:1.2}
+.chat-reaction span{font-size:11px}
+.chat-reaction.mine{border-color:#55ad84;background:#e4f4ed}
+.chat-react-toggle{min-width:28px;color:var(--muted)}
+.chat-reaction-picker{display:flex;gap:5px;margin-top:6px;padding:5px;width:max-content;max-width:100%;border:1px solid var(--line);border-radius:20px;background:var(--surface,#fff);box-shadow:0 4px 14px #172b4d12}
+.chat-reaction-picker button{border:0;background:transparent;font-size:17px}
+.chat-reaction-picker button:hover,.chat-reaction:hover,.chat-react-toggle:hover{background:#e8f5f0;color:var(--ink)}
+.chat-empty,.chat-empty-small{padding:24px;text-align:center;color:var(--muted)}
+.chat-composer{border-top:1px solid var(--line);padding-top:12px}
+.chat-composer textarea{display:block;width:100%;min-height:75px;max-height:180px;resize:vertical;padding:11px;border:1px solid var(--line);border-radius:10px;background:var(--surface,#fff);color:var(--ink)}
+.chat-composer-bottom{display:flex;align-items:center;gap:10px;margin-top:8px}
+.chat-attach-button{padding:8px 10px;border:1px solid var(--line);border-radius:8px;cursor:pointer;font-size:12px;font-weight:600}
+.chat-attach-button input{display:none}
+.chat-file-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--muted);font-size:12px}
+.chat-members{align-self:start;position:sticky;top:10px}
+.chat-members h3{margin:0}
+.chat-user-list{display:grid;gap:2px;margin:12px 0}
+.chat-user{display:flex;align-items:center;gap:8px;padding:9px 2px;border-bottom:1px solid var(--line)}
+.chat-presence-dot.online{background:#45a879;box-shadow:0 0 0 3px #45a87920}
+.chat-user-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;font-weight:600}
+.chat-user-status{color:var(--muted);font-size:10px;white-space:nowrap}
+:root[data-theme="dark"] .chat-message{background:var(--surface-2);border-color:var(--border-dark)}
+:root[data-theme="dark"] .chat-message.mine{background:#223b32;border-color:#35594b}
+:root[data-theme="dark"] .chat-attachment,:root[data-theme="dark"] .chat-attach-button{background:var(--surface-2);border-color:var(--border-dark);color:var(--ink)}
+:root[data-theme="dark"] .chat-reaction,:root[data-theme="dark"] .chat-react-toggle,:root[data-theme="dark"] .chat-reaction-picker{background:var(--surface-2);border-color:var(--border-dark);color:var(--ink)}
+:root[data-theme="dark"] .chat-reaction.mine{background:#28483b;border-color:#55ad84}
+:root[data-theme="dark"] .chat-reaction-picker button:hover,:root[data-theme="dark"] .chat-reaction:hover,:root[data-theme="dark"] .chat-react-toggle:hover{background:#30483d}
+@media(max-width:850px){.chat-layout{grid-template-columns:1fr;min-height:0}.chat-members{position:static}.chat-messages{max-height:55vh}}
+/* ============================================================================
+ * CSS 8. HOÀN THIỆN TƯƠNG TÁC & KHẢ NĂNG TIẾP CẬN
+ * ========================================================================== */
+body{font-family:Inter,"Segoe UI",Roboto,Arial,sans-serif;line-height:1.5;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font-family:inherit}
+button{transition:transform .16s ease,box-shadow .16s ease,background-color .16s ease,border-color .16s ease,color .16s ease}
+button:focus-visible,a:focus-visible,.backup-upload:focus-within{outline:3px solid #65b39f;outline-offset:3px}
+input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #65b39f;outline-offset:1px;border-color:#65b39f}
+.field input,.field select,.field textarea,.toolbar input,.toolbar select,.advanced-filters input,.advanced-filters select,.chat-composer textarea{transition:border-color .16s ease,box-shadow .16s ease,background-color .16s ease}
+.card{box-shadow:0 8px 26px #24453c0a}
+.app-topbar{backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.project-card,.attention-row,.report-item,.notification-item,.task-card{transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease,background-color .18s ease}
+.dialog{box-shadow:0 24px 70px #10231e2b}
+.login-panel{box-shadow:0 24px 80px #294a4018}
+.login-submit{font-weight:700;letter-spacing:.01em}
+@media(hover:hover){
+ button:not(:disabled):hover{transform:translateY(-1px)}
+ button:not(:disabled):active{transform:translateY(0)}
+ .project-card:hover,.attention-row:hover,.task-card:hover{transform:translateY(-2px);box-shadow:0 10px 24px #24453c12}
+}
+:root[data-theme="dark"] .dialog{box-shadow:0 24px 70px #00000055}
+:root[data-theme="dark"] .login-panel{box-shadow:0 24px 80px #00000045}
+:root[data-theme="dark"] button:focus-visible,:root[data-theme="dark"] a:focus-visible,:root[data-theme="dark"] input:focus-visible,:root[data-theme="dark"] select:focus-visible,:root[data-theme="dark"] textarea:focus-visible{outline-color:#80d2b8}
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
+/* ============================================================================
+ * CSS 9. PHONG CÁCH HIỆN ĐẠI TỐI GIẢN
+ * ========================================================================== */
+:root{--ink:#202a27;--muted:#75817d;--blue:#347d6e;--bg:#f5f7f6;--line:#e5eae7;--green:#25815f;--red:#c94c4c;--surface:#fff;--surface-2:#f8faf9}
+:root[data-theme="dark"]{--ink:#e7eeeb;--muted:#9eaca6;--blue:#78bda9;--bg:#121815;--line:#2c3833;--green:#75c69d;--red:#f18b82;--surface:#19211e;--surface-2:#202925;--surface-3:#27312c;--border-dark:#34413b;--shadow-dark:0 8px 24px #00000020}
+body{background:var(--bg);color:var(--ink)}
+.shell{max-width:1520px}
+.card{border-radius:14px;box-shadow:0 2px 10px #20352c08}
+.sidebar,.app-topbar{box-shadow:none;border-color:var(--line)}
+.sidebar{border-radius:14px}
+.app-topbar{border-radius:12px;background:var(--surface)}
+.side-nav button{color:var(--muted)}
+.side-nav button:hover{background:#f3f7f5;color:#2c7163}
+.side-nav button.active{background:#eaf3ef;color:#2f7869;box-shadow:none}
+.create-button,.login-submit{background:#347d6e;box-shadow:none}
+.create-button:hover,.login-submit:hover{background:#2c6e61}
+.task-card,.project-card,.attention-row,.report-item,.notification-item{box-shadow:none;border-radius:11px}
+.task-card:hover,.project-card:hover,.attention-row:hover{box-shadow:0 4px 14px #20352c0c}
+.login-screen{background:#f5f7f6;background-image:none}
+.login-panel{border-color:#e4e9e6;border-radius:18px;box-shadow:0 12px 40px #20352c0b}
+.login-story{background:#edf5f1}
+.login-story h1{color:#20312b}
+.login-preview{transform:none;box-shadow:none;border-radius:12px}
+.dialog{border-radius:14px;box-shadow:0 16px 48px #10231e20}
+.modal{backdrop-filter:blur(3px)}
+.day{border-radius:7px}
+.pill{font-weight:600}
+:root[data-theme="dark"] body,:root[data-theme="dark"] body.workspace-open,:root[data-theme="dark"] body.login-open{background:var(--bg);color:var(--ink)}
+:root[data-theme="dark"] .card,:root[data-theme="dark"] .sidebar,:root[data-theme="dark"] .app-topbar,:root[data-theme="dark"] .user-chip,:root[data-theme="dark"] .dialog,:root[data-theme="dark"] .login-panel,:root[data-theme="dark"] .login-preview,:root[data-theme="dark"] .attention-row,:root[data-theme="dark"] .task-card,:root[data-theme="dark"] .day{box-shadow:none}
+:root[data-theme="dark"] .side-nav button:hover{background:#202b26;color:#d7eee5}
+:root[data-theme="dark"] .side-nav button.active{background:#22342d;color:#9bd8c2;box-shadow:none}
+:root[data-theme="dark"] .login-screen{background:var(--bg);background-image:none}
+:root[data-theme="dark"] .login-story{background:#1b2923}
+:root[data-theme="dark"] .login-panel{border-color:var(--border-dark)}
+@media(max-width:760px){
+ .app-topbar{box-shadow:0 1px 5px #20352c08}
+ .sidebar,.sidebar-collapsed .sidebar{box-shadow:0 -3px 14px #183c320c}
+ .login-panel{border-radius:16px}
+}
+/* ============================================================================
+ * CSS 10. CONCEPT "CALM INDIGO" - BẢNG ĐIỀU KHIỂN TỐI GIẢN
+ * ========================================================================== */
+:root{--ink:#25283a;--muted:#777b8d;--blue:#565fd6;--bg:#f5f6fa;--line:#e6e8ef;--green:#25815f;--red:#c94c4c;--surface:#fff;--surface-2:#f8f8fc;--surface-3:#f0f1f8}
+:root[data-theme="dark"]{--ink:#e8e9f1;--muted:#a3a6b6;--blue:#939aff;--bg:#15161d;--line:#30323d;--green:#75c69d;--red:#f18b82;--surface:#1d1f28;--surface-2:#242631;--surface-3:#2c2e3a;--border-dark:#363845;--shadow-dark:0 8px 24px #00000020}
+body{background:var(--bg);color:var(--ink)}
+.app-topbar,.sidebar,.card{background:var(--surface);border-color:var(--line)}
+.card{box-shadow:0 2px 8px #292d4808}
+.brand-mark{background:linear-gradient(145deg,#737bea,#5059cf);box-shadow:none}
+.brand-name span,.brand span{color:#565fd6}
+.create-button,.login-submit{background:#565fd6;color:#fff;box-shadow:none}
+.create-button:hover,.login-submit:hover{background:#474fc2}
+.side-nav button:hover{background:#f3f4fa;color:#4e56c0}
+.side-nav button.active{background:#eeeffc;color:#4e56c0;box-shadow:none}
+.user-avatar{background:#eeeffc;color:#4e56c0}
+.tabs button.active{background:#eeeffc;color:#4e56c0}
+.login-open .login-screen{display:flex;align-items:center;justify-content:center;min-height:100vh;padding:32px;background:#f5f6fa}
+.login-open .login-panel{display:block;width:min(440px,100%)!important;max-width:440px!important;min-height:0;grid-template-columns:1fr;border:1px solid #e6e8ef;border-radius:20px;background:#fff;box-shadow:0 16px 48px #292d4810}
+.login-open .login-story{display:flex;min-height:0;padding:30px 32px 0;background:transparent;align-items:center}
+.login-open .login-brand{justify-content:center;font-size:17px}
+.login-open .login-eyebrow,.login-open .login-story h1,.login-open .login-story>p,.login-open .login-preview{display:none!important}
+.login-open .login-form-side{display:block;padding:24px 32px 34px}
+.login-open .login-form{width:100%;max-width:none}
+.login-open .login-form h2{text-align:center;font-size:25px;letter-spacing:-.03em}
+.login-open .login-form .login-caption{text-align:center;margin-bottom:24px}
+.login-open .login-form .field{margin:16px 0}
+.login-open .login-form .field input,.login-open .password-wrap{border-color:#e1e3ec;border-radius:10px}
+.login-open .login-form .field input:focus,.login-open .password-wrap:focus-within{border-color:#737bea;box-shadow:0 0 0 3px #565fd61c}
+.login-open .login-submit{height:48px;border-radius:10px}
+.login-open .login-separator{margin-top:22px}
+.login-open .login-foot{margin-top:20px}
+:root[data-theme="dark"] body,:root[data-theme="dark"] body.workspace-open,:root[data-theme="dark"] body.login-open{background:var(--bg);color:var(--ink)}
+:root[data-theme="dark"] .app-topbar,:root[data-theme="dark"] .sidebar,:root[data-theme="dark"] .card,:root[data-theme="dark"] .dialog,:root[data-theme="dark"] .user-chip{background:var(--surface);border-color:var(--border-dark)}
+:root[data-theme="dark"] .brand-name span,:root[data-theme="dark"] .brand span{color:#a0a5ff}
+:root[data-theme="dark"] .side-nav button:hover{background:#292b38;color:#dfe0ff}
+:root[data-theme="dark"] .side-nav button.active,:root[data-theme="dark"] .tabs button.active{background:#2c2e45;color:#b3b7ff;box-shadow:none}
+:root[data-theme="dark"] .user-avatar{background:#2c2e45;color:#b3b7ff}
+:root[data-theme="dark"] .create-button,:root[data-theme="dark"] .login-submit{background:#646ce0;color:#fff}
+:root[data-theme="dark"] .login-open .login-screen{background:#15161d}
+:root[data-theme="dark"] .login-open .login-panel{background:#1d1f28;border-color:#363845;box-shadow:0 16px 48px #00000035}
+:root[data-theme="dark"] .login-open .login-story{background:transparent}
+:root[data-theme="dark"] .login-open .login-form .field input,:root[data-theme="dark"] .login-open .password-wrap{background:#242631;border-color:#3a3c49;color:var(--ink)}
+:root[data-theme="dark"] .login-open .login-form .field input:focus,:root[data-theme="dark"] .login-open .password-wrap:focus-within{border-color:#939aff;box-shadow:0 0 0 3px #939aff22}
+:root[data-theme="dark"] .login-open .login-separator:before,:root[data-theme="dark"] .login-open .login-separator:after{background:#363845}
+@media(max-width:600px){
+ .login-open .login-screen{min-height:100svh;padding:20px 14px calc(20px + env(safe-area-inset-bottom))}
+ .login-open .login-panel{border-radius:16px}
+ .login-open .login-story{padding:24px 22px 0}
+ .login-open .login-form-side{padding:20px 22px 28px}
+ .login-open .login-form h2{font-size:23px}
+}
+</style></head><body><main class="shell"><div id="app"><div class="empty">Đang tải…</div></div></main><div id="modal" class="modal"><div class="dialog" id="dialog"></div></div><div id="toast" class="toast"></div><div id="navTooltip" class="nav-tooltip"></div><button id="loginThemeToggle" class="theme-toggle login-theme-toggle" type="button" onclick="toggleTheme()"></button>
+<script>
+/* ============================================================================
+ * JS 1. TRẠNG THÁI ỨNG DỤNG (STATE) & PHÂN QUYỀN (ROLES)
+ * ========================================================================== */
+var state = {
+  token: localStorage.getItem('taskToken') || '',
+  user: null,
+  tasks: [],
+  users: [],
+  projects: [],
+  chatMessages: [],
+  chatCursor: 0,
+  chatDataVersion: null,
+  chatReloadPending: false,
+  chatReactionCursor: 0,
+  chatReactionCatchupPending: false,
+  chatLoaded: false,
+  chatLoading: false,
+  chatMarkReadPending: false,
+  chatOlderLoading: false,
+  chatUnreadCount: 0,
+  chatUsers: [],
+  chatGeneration: 0,
+  chatReactionPickerFor: '',
+  chatReactionPending: {},
+  tab: 'overview',
+  sidebarCollapsed: localStorage.getItem('taskSidebarCollapsed') === 'true',
+  theme: localStorage.getItem('taskTheme') || 'light',
+  month: new Date(),
+  timelineMonth: new Date(),
+  timelineMonths: 2,
+  timelinePage: 1,
+  timelinePageSize: 10,
+  filter: {
+    status: 'all',
+    assignee: 'all',
+    search: '',
+    project: 'all',
+    priority: 'all',
+    dateFrom: '',
+    dateTo: ''
+  },
+  reportFrom: '',
+  reportTo: '',
+  reportProject: 'all',
+  reportAssignee: 'all',
+  notifications: [],
+  notificationLoading: false,
+  notificationReloadPending: false,
+  notificationRead: (function () {
+    try { return JSON.parse(localStorage.getItem('taskflowReadNotifications') || '{}'); }
+    catch (e) { return {}; }
+  })(),
+  archived: false
+};
+
+var CHAT_REACTION_EMOJIS = ['👍', '❤️', '😂', '😮', '😢', '🙏'];
+
+var ROLE_META = {
+  admin:   { label: 'Admin',      desc: 'Toàn quyền hệ thống, quản lý thành viên, dự án, thiết lập và xóa task.' },
+  manager: { label: 'Quản lý',    desc: 'Tạo dự án, giao việc cho thành viên và quản lý tất cả task.' },
+  member:  { label: 'Thành viên', desc: 'Tạo task cho bản thân và cập nhật task được giao.' },
+  viewer:  { label: 'Chỉ xem',    desc: 'Chỉ xem bảng, lịch, báo cáo và chi tiết task; không chỉnh sửa.' }
+};
+
+var ROLE_PERMS = {
+  admin:   { manageUsers: true,  manageSettings: true,  manageProjects: true,  deleteTask: true,  manageAllTasks: true,  createTask: true,  assignTask: true,  commentTask: true },
+  manager: { manageUsers: false, manageSettings: false, manageProjects: true,  deleteTask: false, manageAllTasks: true,  createTask: true,  assignTask: true,  commentTask: true },
+  member:  { manageUsers: false, manageSettings: false, manageProjects: false, deleteTask: false, manageAllTasks: false, createTask: true,  assignTask: false, commentTask: true },
+  viewer:  { manageUsers: false, manageSettings: false, manageProjects: false, deleteTask: false, manageAllTasks: false, createTask: false, assignTask: false, commentTask: false }
+};
+
+function normalizeRole(role) {
+  var r = String(role || '').trim().toLowerCase();
+  return ROLE_META[r] ? r : 'member';
+}
+
+function roleLabel(role) {
+  return ROLE_META[normalizeRole(role)].label;
+}
+
+function hasPerm(perm) {
+  var role = normalizeRole(state.user && state.user.role);
+  return !!(ROLE_PERMS[role] && ROLE_PERMS[role][perm]);
+}
+
+function canEditTask(t) {
+  if (!t || !t.id) return hasPerm('createTask');
+  if (hasPerm('manageAllTasks')) return true;
+  if (!hasPerm('createTask')) return false;
+  var email = String(state.user && state.user.email || '').toLowerCase();
+  return !t.assignee || String(t.assignee).toLowerCase() === email;
+}
+
+
+/* ============================================================================
+ * JS 2. TIỆN ÍCH CHUNG, GỌI API & MODAL
+ * ========================================================================== */
+function call(action, payload) {
+  return new Promise(function (resolve, reject) {
+    var startedAt = Date.now();
+    function logSlowCall(outcome) {
+      var elapsed = Date.now() - startedAt;
+      if (elapsed >= 1500) {
+        console.info('[TaskFlow] ' + action + ' ' + outcome + ' in ' + elapsed + 'ms');
+      }
+    }
+    google.script.run
+      .withSuccessHandler(function (result) {
+        logSlowCall('completed');
+        resolve(result);
+      })
+      .withFailureHandler(function (e) {
+        logSlowCall('failed');
+        reject(new Error(e.message || e));
+      })
+      .api(action, Object.assign({ token: state.token }, payload || {}));
+  });
+}
+
+function esc(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+  });
+}
+
+function toast(s) {
+  var el = document.getElementById('toast');
+  el.textContent = s;
+  el.style.display = 'block';
+  setTimeout(function () { el.style.display = 'none'; }, 3500);
+}
+
+function err(e) { toast(e.message || String(e)); }
+function val(id) { return document.getElementById(id).value; }
+
+function opt(value) {
+  var selected = state && state.filter && state.filter.status === value ? ' selected' : '';
+  return '<option value="' + esc(value) + '"' + selected + '>' + esc(value) + '</option>';
+}
+
+function memberName(email) {
+  var u = state.users.find(function (x) { return x.email === email; });
+  return u ? u.name : (email || 'Chưa giao');
+}
+
+function localYmd(d) {
+  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+}
+
+function isDueSoon(t) {
+  if (!t.due) return false;
+  var end = new Date();
+  end.setHours(0, 0, 0, 0);
+  end.setDate(end.getDate() + 7);
+  return t.due >= localYmd(new Date()) && t.due <= localYmd(end);
+}
+
+function isLate(t) {
+  return !!t.due && t.due < localYmd(new Date()) && t.status !== 'Hoàn thành';
+}
+
+function openModal() { document.getElementById('modal').classList.add('open'); }
+function closeModal() { document.getElementById('modal').classList.remove('open'); }
+document.getElementById('modal').onclick = function (e) { if (e.target === this) closeModal(); };
+
+
+/* ============================================================================
+ * JS 3. KHỞI ĐỘNG, THIẾT LẬP LẦN ĐẦU & ĐĂNG NHẬP
+ * ========================================================================== */
+function boot() {
+  call('status', {})
+    .then(function (s) {
+      if (!s.ready) setupView();
+      else if (!state.token) loginView();
+      else load();
+    })
+    .catch(function (e) { loginView(e.message); });
+}
+
+function setupView() {
+  document.body.classList.remove('workspace-open', 'login-open');
+  document.getElementById('app').innerHTML =
+    '<section class="card auth">' +
+      '<h1 class="brand">Thiết lập <span>TaskFlow</span></h1>' +
+      '<p class="muted">Tạo bảng tính dữ liệu và tài khoản quản trị đầu tiên.</p>' +
+      '<div class="field"><label>Tên file dữ liệu</label><input id="fileName" value="Quản lý công việc"></div>' +
+      '<div class="row">' +
+        '<div class="field"><label>Tên admin</label><input id="adminName"></div>' +
+        '<div class="field"><label>Email đăng nhập</label><input id="adminEmail" type="email"></div>' +
+      '</div>' +
+      '<div class="field"><label>Mật khẩu (ít nhất 8 ký tự)</label><input id="adminPassword" type="password"></div>' +
+      '<button onclick="initialize()">Tạo file và tài khoản</button>' +
+      '<p class="small muted">Sau khi thiết lập, hãy cấp quyền Google khi ứng dụng yêu cầu.</p>' +
+    '</section>';
+}
+
+function initialize() {
+  var p = {
+    fileName: val('fileName'),
+    adminName: val('adminName'),
+    adminEmail: val('adminEmail'),
+    adminPassword: val('adminPassword')
+  };
+  call('initialize', p).then(function (r) {
+    toast(r.message + ' Hãy đăng nhập.');
+    loginView('Thiết lập xong. File dữ liệu: ' + r.spreadsheetUrl);
+  }).catch(err);
+}
+
+function loginView(note) {
+  document.body.classList.remove('workspace-open');
+  document.body.classList.add('login-open');
+  state.token = '';
+  localStorage.removeItem('taskToken');
+  document.getElementById('app').innerHTML =
+    '<div class="login-screen"><section class="login-panel">' +
+      '<div class="login-story">' +
+        '<div class="login-brand"><div class="brand-mark">T</div><span>TaskFlow</span></div>' +
+        '<div class="login-eyebrow">Không gian làm việc nhóm</div>' +
+        '<h1>Công việc rõ ràng.<br>Cả nhóm cùng tiến.</h1>' +
+        '<p>Theo dõi tiến độ, sắp xếp công việc và phối hợp với nhóm trong một nơi gọn gàng.</p>' +
+        '<div class="login-preview">' +
+          '<div class="preview-top"><span><i class="preview-dot"></i>HÔM NAY</span><span>3 việc cần làm</span></div>' +
+          '<div class="preview-task"><span class="preview-check">✓</span><span>Chuẩn bị kế hoạch tuần</span></div>' +
+          '<div class="preview-task"><span class="preview-check"></span><span>Hoàn thiện nội dung dự án</span></div>' +
+          '<div class="preview-task"><span class="preview-check"></span><span>Trao đổi với nhóm</span></div>' +
+        '</div>' +
+      '</div>' +
+      '<div class="login-form-side">' +
+        '<form class="login-form" onsubmit="event.preventDefault();login()">' +
+          '<h2>Chào mừng trở lại</h2>' +
+          '<p class="login-caption">Đăng nhập để tiếp tục công việc của bạn.</p>' +
+          (note ? '<div class="login-error" role="alert">' + esc(note) + '</div>' : '') +
+          '<div class="field"><label for="email">Email</label><input id="email" type="email" placeholder="ten@congty.com" autocomplete="username" required></div>' +
+          '<div class="field"><label for="password">Mật khẩu</label>' +
+            '<div class="password-wrap"><input id="password" type="password" placeholder="Nhập mật khẩu" autocomplete="current-password" required>' +
+            '<button type="button" class="password-toggle" onclick="togglePasswordVisibility()">Hiện</button></div>' +
+          '</div>' +
+          '<button id="loginSubmitButton" class="login-submit" type="submit">Đăng nhập</button>' +
+          '<div class="login-separator">Truy cập dành riêng cho nhóm</div>' +
+          '<div class="login-foot">Nếu cần hỗ trợ tài khoản, hãy liên hệ admin nhóm.</div>' +
+        '</form>' +
+      '</div>' +
+    '</section></div>';
+  ensureThemeToggle();
+}
+
+function togglePasswordVisibility() {
+  var input = document.getElementById('password');
+  var button = document.querySelector('.password-toggle');
+  if (!input || !button) return;
+  var visible = input.type === 'password';
+  input.type = visible ? 'text' : 'password';
+  button.textContent = visible ? 'Ẩn' : 'Hiện';
+}
+
+function login() {
+  var button = document.getElementById('loginSubmitButton');
+  if (button && button.disabled) return;
+  if (button) {
+    button.disabled = true;
+    button.textContent = 'Đang đăng nhập…';
+  }
+  call('login', { email: val('email'), password: val('password') }).then(function (r) {
+    resetChatState();
+    state.token = r.token;
+    state.user = r.user;
+    localStorage.setItem('taskToken', r.token);
+    if (r.data) applyWorkspaceData(r.data);
+    else load();
+  }).catch(function (e) {
+    if (button) {
+      button.disabled = false;
+      button.textContent = 'Đăng nhập';
+    }
+    err(e);
+  });
+}
+
+function applyWorkspaceData(r) {
+  if (!r || !Array.isArray(r.tasks) || !Array.isArray(r.users) || !Array.isArray(r.projects)) {
+    throw new Error('Máy chủ không trả về danh sách task. Hãy cập nhật phiên bản triển khai Apps Script rồi tải lại trang.');
+  }
+  state.tasks = r.tasks;
+  state.users = r.users;
+  state.projects = r.projects;
+  state.user = r.user || state.user;
+  render();
+  startNotificationPolling();
+  loadNotifications();
+  startChatPolling();
+  loadChatUpdates();
+}
+
+function load() {
+  call('list', { includeArchived: true }).then(applyWorkspaceData).catch(function (e) {
+    if (state.user && !(e.message || '').toLowerCase().includes('phiên')) {
+      toast(e.message || 'Không tải được task.');
+      render();
+      return;
+    }
+    state.token = '';
+    localStorage.removeItem('taskToken');
+    state.user = null;
+    resetChatState();
+    loginView(e.message);
+  });
+}
+
+function logout() {
+  var token = state.token;
+  state.token = '';
+  state.user = null;
+  resetChatState();
+  localStorage.removeItem('taskToken');
+  loginView();
+  if (token) call('logout', { token: token }).catch(function (e) {
+    console.warn('Could not revoke session on logout', e);
+  });
+}
+
+
+/* ============================================================================
+ * JS 4. KHUNG WORKSPACE, SIDEBAR, CHỦ ĐỀ SÁNG/TỐI & ĐIỀU HƯỚNG TAB
+ * ========================================================================== */
+function render() {
+  hideNavTooltip();
+  document.body.classList.remove('login-open');
+  document.body.classList.add('workspace-open');
+  if ((state.tab === 'users' || state.tab === 'settings') && !hasPerm('manageUsers')) {
+    state.tab = 'overview';
+  }
+
+  var root = document.getElementById('app');
+  var pages = [
+    ['overview', 'Tổng quan', '◫'],
+    ['projects', 'Dự án', '▧'],
+    ['chat', 'Chat' + (state.chatUnreadCount ? ' · ' + state.chatUnreadCount : ''), '✉'],
+    ['notifications', 'Thông báo' + (unreadNotificationCount() ? ' · ' + unreadNotificationCount() : ''), '♧'],
+    ['calendar', 'Lịch chi tiết', '▦'],
+    ['kanban', 'Bảng công việc', '▤'],
+    ['timeline', 'Dòng thời gian', '↗'],
+    ['tasks', 'Tất cả task', '☷'],
+    ['reports', 'Báo cáo', '▥'],
+    ['archive', 'Lưu trữ', '▣'],
+    ['account', 'Tài khoản', '⚙']
+  ];
+  var title = (pages.find(function (x) { return x[0] === state.tab; }) || [state.tab, 'Thành viên'])[1];
+  var nav = pages.map(function (x) { return navButton(x[0], x[1], x[2]); }).join('');
+  if (state.tab === 'users') title = 'Thành viên';
+  if (state.tab === 'settings') title = 'Thiết lập';
+
+  root.innerHTML =
+    '<div class="app-layout ' + (state.sidebarCollapsed ? 'sidebar-collapsed' : '') + '">' +
+      '<aside class="sidebar">' +
+        '<div class="sidebar-brand">' +
+          '<button class="brand-mark brand-toggle" type="button" onclick="toggleSidebar()" aria-label="Thu gọn hoặc mở rộng sidebar" title="Thu gọn hoặc mở rộng sidebar">T</button>' +
+          '<span class="brand-name" aria-hidden="true">Task<span>Flow</span></span>' +
+        '</div>' +
+        '<div class="side-label">Không gian làm việc</div>' +
+        '<nav class="side-nav">' + nav +
+          (hasPerm('manageUsers')
+            ? '<div class="side-label">Quản trị nhóm</div>' + navButton('users', 'Thành viên', '♙') + navButton('settings', 'Thiết lập', '⚙')
+            : '') +
+        '</nav>' +
+        '<div class="sidebar-bottom"><div class="team-chip"><strong>Workspace nhóm</strong><span>Quản lý công việc tập trung</span></div></div>' +
+      '</aside>' +
+      '<div class="app-main">' +
+        '<header class="app-topbar">' +
+          '<div><div class="topbar-kicker">TaskFlow · Workspace</div><div class="topbar-title">' + title + '</div></div>' +
+          '<div class="topbar-actions">' +
+            (hasPerm('createTask') && (state.tab === 'overview' || state.tab === 'timeline' || state.tab === 'reports')
+              ? '<button class="create-button" onclick="editTask()">＋ Tạo task</button>'
+              : '') +
+            '<div class="user-chip"><div class="user-avatar">' + esc((state.user.name || 'T').charAt(0).toUpperCase()) + '</div>' +
+              '<div class="user-details"><strong>' + esc(state.user.name) + '</strong><span>' + esc(roleLabel(state.user.role)) + '</span></div>' +
+            '</div>' +
+            '<button class="logout-button" onclick="logout()">Đăng xuất</button>' +
+          '</div>' +
+        '</header>' +
+        '<div id="content" class="page-content"></div>' +
+      '</div>' +
+    '</div>';
+
+  renderTab();
+}
+
+function navButton(id, label, icon) {
+  var count = id === 'notifications' ? unreadNotificationCount() : (id === 'chat' ? state.chatUnreadCount : 0);
+  var badge = count ? '<span class="nav-badge" aria-hidden="true">' + (count > 9 ? '9+' : count) + '</span>' : '';
+  return '<button class="' + (state.tab === id ? 'active' : '') + '" data-nav-id="' + id + '" data-nav-label="' + esc(label) + '" aria-label="' + esc(label) + '" onmouseenter="showNavTooltip(this)" onmouseleave="hideNavTooltip()" onfocus="showNavTooltip(this)" onblur="hideNavTooltip()" onclick="tab(\'' + id + '\')"><span class="nav-icon">' + icon + '</span>' + badge + '<span class="nav-text">' + label + '</span></button>';
+}
+
+function toggleSidebar() {
+  state.sidebarCollapsed = !state.sidebarCollapsed;
+  localStorage.setItem('taskSidebarCollapsed', state.sidebarCollapsed ? 'true' : 'false');
+  hideNavTooltip();
+  var layout = document.querySelector('.app-layout');
+  var logo = document.querySelector('.brand-toggle');
+  if (!layout) { render(); return; }
+  layout.classList.toggle('sidebar-collapsed', state.sidebarCollapsed);
+  if (logo) {
+    var label = state.sidebarCollapsed ? 'Mở rộng sidebar' : 'Thu gọn sidebar';
+    logo.setAttribute('aria-label', label);
+    logo.setAttribute('title', label);
+  }
+}
+
+function showNavTooltip(button) {
+  if (!state.sidebarCollapsed || window.innerWidth <= 900) return;
+  var tip = document.getElementById('navTooltip');
+  if (!tip) return;
+  tip.textContent = button.getAttribute('data-nav-label') || '';
+  tip.style.display = 'block';
+  var r = button.getBoundingClientRect();
+  var left = Math.min(r.right + 10, Math.max(8, window.innerWidth - tip.offsetWidth - 8));
+  var top = Math.max(tip.offsetHeight / 2 + 8, Math.min(window.innerHeight - tip.offsetHeight / 2 - 8, r.top + r.height / 2));
+  tip.style.left = left + 'px';
+  tip.style.top = top + 'px';
+  tip.setAttribute('aria-hidden', 'false');
+}
+
+function hideNavTooltip() {
+  var tip = document.getElementById('navTooltip');
+  if (tip) {
+    tip.style.display = 'none';
+    tip.setAttribute('aria-hidden', 'true');
+  }
+}
+
+function applyTheme() {
+  document.documentElement.setAttribute('data-theme', state.theme);
+  document.body.classList.toggle('theme-dark', state.theme === 'dark');
+}
+
+function themeButtonContent() {
+  return '<span class="theme-toggle-icon" aria-hidden="true">' + (state.theme === 'dark' ? '☀' : '☾') + '</span>';
+}
+
+function ensureThemeToggle() {
+  var host = document.querySelector('.topbar-actions');
+  var button = document.getElementById('themeToggle');
+  if (host && !button) {
+    button = document.createElement('button');
+    button.id = 'themeToggle';
+    button.type = 'button';
+    button.className = 'theme-toggle';
+    button.onclick = toggleTheme;
+    host.insertBefore(button, host.firstChild);
+  }
+  [button, document.getElementById('loginThemeToggle')].forEach(function (b) {
+    if (!b) return;
+    b.innerHTML = themeButtonContent();
+    b.title = state.theme === 'dark' ? 'Chuyển sang chế độ sáng' : 'Chuyển sang chế độ tối';
+    b.setAttribute('aria-label', b.title);
+  });
+}
+
+function toggleTheme() {
+  state.theme = state.theme === 'dark' ? 'light' : 'dark';
+  localStorage.setItem('taskTheme', state.theme);
+  applyTheme();
+  ensureThemeToggle();
+}
+
+function tab(t) {
+  state.tab = t;
+  if (t === 'notifications') {
+    markNotificationsRead();
+    render();
+    loadNotifications();
+    return;
+  }
+  render();
+  if (t === 'chat') loadChatUpdates(true);
+}
+
+function renderTab() {
+  document.body.classList.toggle('calendar-open', state.tab === 'calendar');
+  var c = document.getElementById('content');
+  try {
+    if (state.tab === 'overview') c.innerHTML = overview();
+    else if (state.tab === 'projects') c.innerHTML = projectsHtml();
+    else if (state.tab === 'chat') { c.innerHTML = chatHtml(); renderChatContents(true); }
+    else if (state.tab === 'tasks' || state.tab === 'archive') c.innerHTML = taskPanel(state.tab === 'archive');
+    else if (state.tab === 'notifications') c.innerHTML = notificationsHtml();
+    else if (state.tab === 'calendar') c.innerHTML = calendarHtml();
+    else if (state.tab === 'kanban') c.innerHTML = kanbanHtml();
+    else if (state.tab === 'timeline') c.innerHTML = timelineHtml();
+    else if (state.tab === 'reports') c.innerHTML = reportHtml();
+    else if (state.tab === 'settings') { c.innerHTML = settingsHtml(); loadReminderConfig(); }
+    else if (state.tab === 'account') c.innerHTML = accountHtml();
+    else c.innerHTML = usersHtml();
+    ensureThemeToggle();
+  } catch (e) {
+    console.error('TaskFlow view error', e);
+    c.innerHTML = '<section class="card"><h2>Không tải được nội dung</h2><p class="muted">Đã xảy ra lỗi khi dựng màn hình này.</p><pre class="render-error">' + esc(e && e.message ? e.message : String(e)) + '</pre><button class="secondary" onclick="renderTab()">Thử tải lại</button></section>';
+  }
+}
+
+function resetChatState() {
+  state.chatGeneration++;
+  state.chatMessages = [];
+  state.chatCursor = 0;
+  state.chatDataVersion = null;
+  state.chatReloadPending = false;
+  state.chatReactionCursor = 0;
+  state.chatReactionCatchupPending = false;
+  state.chatLoaded = false;
+  state.chatLoading = false;
+  state.chatMarkReadPending = false;
+  state.chatOlderLoading = false;
+  state.chatUnreadCount = 0;
+  state.chatUsers = [];
+  state.chatReactionPickerFor = '';
+  state.chatReactionPending = {};
+}
+
+function chatHtml() {
+  return '<section class="chat-layout">' +
+    '<div class="card chat-panel">' +
+      '<div class="chat-heading"><div><div class="subtitle">Workspace · phòng trò chuyện chung</div><h2 class="page-title">Chat</h2></div><span class="chat-live-label"><i></i>Tự cập nhật</span></div>' +
+      '<button class="secondary chat-older-button ' + (state.chatMessages.length && state.chatMessages[0].sequence > 1 ? '' : 'hide') + '" onclick="loadOlderChatMessages()">Tải tin nhắn cũ hơn</button>' +
+      '<div id="chatMessages" class="chat-messages" aria-live="polite"></div>' +
+      '<div class="chat-composer">' +
+        '<textarea id="chatText" maxlength="4000" placeholder="Viết tin nhắn… (Enter để gửi, Shift+Enter xuống dòng)" onkeydown="if(event.key===\'Enter\'&&!event.shiftKey){event.preventDefault();sendChatMessage()}"></textarea>' +
+        '<div class="chat-composer-bottom"><label class="chat-attach-button">📎 Đính kèm<input id="chatFile" type="file" accept=".jpg,.jpeg,.png,.gif,.webp,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv" onchange="chatFileChanged(this)"></label><span id="chatFileName" class="chat-file-name">Tối đa 5 MB</span><button id="chatSendButton" onclick="sendChatMessage()">Gửi</button></div><div class="small muted chat-file-hint">Hỗ trợ ảnh, PDF, Word, Excel, PowerPoint, TXT và CSV. Tệp được lưu trên Google Drive của tài khoản triển khai.</div>' +
+      '</div>' +
+    '</div>' +
+    '<aside class="card chat-members"><div class="chat-members-heading"><div><div class="subtitle">Workspace</div><h3>Thành viên</h3></div><span id="chatOnlineCount" class="pill">0 online</span></div><div id="chatUsers" class="chat-user-list"></div><p class="small muted">Trạng thái hoạt động có thể trễ tối đa khoảng 90 giây.</p></aside>' +
+  '</section>';
+}
+
+function mergeChatMessages(existing, incoming) {
+  var bySequence = {};
+  (existing || []).concat(incoming || []).forEach(function (message) {
+    bySequence[message.sequence] = message;
+  });
+  return Object.keys(bySequence).map(function (key) { return bySequence[key]; })
+    .sort(function (a, b) { return a.sequence - b.sequence; });
+}
+
+function renderChatContents(scrollToBottom) {
+  renderChatMessages(scrollToBottom);
+  renderChatPresence();
+}
+
+function renderChatMessages(forceBottom, preserveScroll) {
+  var list = document.getElementById('chatMessages');
+  if (!list) return;
+  var nearBottom = list.scrollHeight - list.scrollTop - list.clientHeight < 80;
+  if (!state.chatMessages.length) {
+    list.innerHTML = '<div class="chat-empty">Chưa có tin nhắn. Hãy bắt đầu cuộc trò chuyện!</div>';
+  } else {
+    list.innerHTML = state.chatMessages.map(function (message) {
+      var mine = String(message.senderEmail).toLowerCase() === String(state.user && state.user.email || '').toLowerCase();
+      var attachment = message.attachmentId
+        ? '<button class="chat-attachment" onclick="downloadChatAttachment(\'' + esc(message.attachmentId) + '\')"><span>📎</span><span>' + esc(message.attachmentName) + '</span><small>Tải tệp</small></button>'
+        : '';
+      var reactionStates = message.reactionState || {};
+      var reactionButtons = (message.reactions || []).map(function (reaction) {
+        var mine = reactionStates[String(state.user && state.user.email || '').toLowerCase()];
+        return '<button class="chat-reaction' + (mine && mine.emoji === reaction.emoji ? ' mine' : '') + '" aria-label="' + esc(reaction.emoji + ' ' + reaction.count) + '" onclick="toggleChatReaction(\'' + esc(message.id) + '\',\'' + reaction.emoji + '\')">' + reaction.emoji + ' <span>' + reaction.count + '</span></button>';
+      }).join('');
+      var picker = state.chatReactionPickerFor === message.id
+        ? '<div class="chat-reaction-picker">' + CHAT_REACTION_EMOJIS.map(function (emoji) {
+            return '<button aria-label="Thả ' + esc(emoji) + '" onclick="toggleChatReaction(\'' + esc(message.id) + '\',\'' + emoji + '\')">' + emoji + '</button>';
+          }).join('') + '</div>'
+        : '';
+      var reactions = '<div class="chat-reaction-row">' + reactionButtons +
+        '<button class="chat-react-toggle" aria-label="Thêm cảm xúc" title="Thêm cảm xúc" onclick="toggleChatReactionPicker(\'' + esc(message.id) + '\')">☺</button>' +
+      '</div>' + picker;
+      return '<article class="chat-message ' + (mine ? 'mine' : '') + '">' +
+        '<div class="chat-message-meta"><b>' + esc(mine ? 'Bạn' : message.senderName) + '</b><time>' + esc(message.createdAt) + '</time></div>' +
+        (message.text ? '<div class="chat-message-text">' + esc(message.text).replace(/\n/g, '<br>') + '</div>' : '') +
+        attachment +
+        reactions +
+      '</article>';
+    }).join('');
+  }
+  var older = document.querySelector('.chat-older-button');
+  if (older) older.classList.toggle('hide', !state.chatMessages.length || state.chatMessages[0].sequence <= 1);
+  if (!preserveScroll && (forceBottom || nearBottom)) list.scrollTop = list.scrollHeight;
+}
+
+function renderChatPresence() {
+  var list = document.getElementById('chatUsers');
+  if (!list) return;
+  var users = (state.chatUsers || []).slice().sort(function (a, b) {
+    return (a.online === b.online ? 0 : (a.online ? -1 : 1)) || a.name.localeCompare(b.name);
+  });
+  var onlineCount = users.filter(function (user) { return user.online; }).length;
+  var count = document.getElementById('chatOnlineCount');
+  if (count) count.textContent = onlineCount + ' online';
+  list.innerHTML = users.length ? users.map(function (user) {
+    var mine = String(user.email).toLowerCase() === String(state.user && state.user.email || '').toLowerCase();
+    return '<div class="chat-user"><span class="chat-presence-dot ' + (user.online ? 'online' : '') + '"></span><span class="chat-user-name">' + esc(user.name || user.email) + (mine ? ' (Bạn)' : '') + '</span><span class="chat-user-status">' + (user.online ? 'Đang hoạt động' : 'Ngoại tuyến') + '</span></div>';
+  }).join('') : '<div class="chat-empty-small">Chưa có thành viên.</div>';
+}
+
+function adjustChatReactionCount(message, emoji, change) {
+  if (!emoji) return;
+  var reactions = message.reactions || (message.reactions = []);
+  var index = reactions.findIndex(function (reaction) { return reaction.emoji === emoji; });
+  if (index < 0 && change > 0) reactions.push({ emoji: emoji, count: change });
+  else if (index >= 0) {
+    reactions[index].count += change;
+    if (reactions[index].count <= 0) reactions.splice(index, 1);
+  }
+  reactions.sort(function (a, b) {
+    return CHAT_REACTION_EMOJIS.indexOf(a.emoji) - CHAT_REACTION_EMOJIS.indexOf(b.emoji);
+  });
+}
+
+function applyChatReactionEvent(event) {
+  var message = state.chatMessages.find(function (item) { return item.id === event.messageId; });
+  if (!message) return false;
+  var reactionState = message.reactionState || (message.reactionState = {});
+  var email = String(event.userEmail || '').toLowerCase();
+  var previous = reactionState[email];
+  if (previous && Number(previous.sequence) >= Number(event.sequence)) return false;
+  var previousEmoji = previous ? previous.emoji : event.previousEmoji;
+  if (previousEmoji) adjustChatReactionCount(message, previousEmoji, -1);
+  if (event.emoji) adjustChatReactionCount(message, event.emoji, 1);
+  reactionState[email] = { emoji: event.emoji || '', sequence: Number(event.sequence) || 0 };
+  return true;
+}
+
+function detectChatDataReplacement(response) {
+  var version = Number(response.chatDataVersion) || 0;
+  if (state.chatDataVersion === null) {
+    state.chatDataVersion = version;
+    return false;
+  }
+  if (state.chatDataVersion === version) return false;
+  state.chatDataVersion = version;
+  state.chatMessages = [];
+  state.chatCursor = 0;
+  state.chatReactionCursor = 0;
+  state.chatLoaded = false;
+  state.chatUnreadCount = 0;
+  state.chatReactionPickerFor = '';
+  state.chatReloadPending = true;
+  return true;
+}
+
+function toggleChatReactionPicker(messageId) {
+  state.chatReactionPickerFor = state.chatReactionPickerFor === messageId ? '' : messageId;
+  renderChatMessages(false);
+}
+
+function toggleChatReaction(messageId, emoji) {
+  if (state.chatReactionPending[messageId]) return;
+  state.chatReactionPending[messageId] = true;
+  var generation = state.chatGeneration;
+  var requestToken = state.token;
+  call('toggleChatReaction', { messageId: messageId, emoji: emoji }).then(function () {
+    if (generation !== state.chatGeneration || requestToken !== state.token) return;
+    state.chatReactionPickerFor = '';
+    renderChatMessages(false);
+    loadChatUpdates();
+  }).catch(function (e) {
+    if (generation === state.chatGeneration && requestToken === state.token) err(e);
+  }).finally(function () {
+    if (generation === state.chatGeneration) delete state.chatReactionPending[messageId];
+  });
+}
+
+function updateChatNavBadge() {
+  var nav = document.querySelector('[data-nav-id="chat"]');
+  if (!nav) return;
+  var label = 'Chat' + (state.chatUnreadCount ? ' · ' + state.chatUnreadCount : '');
+  nav.setAttribute('data-nav-label', label);
+  nav.setAttribute('aria-label', label);
+  var text = nav.querySelector('.nav-text');
+  if (text) text.textContent = label;
+  var badge = nav.querySelector('.nav-badge');
+  if (state.chatUnreadCount && !badge) {
+    badge = document.createElement('span');
+    badge.className = 'nav-badge';
+    badge.setAttribute('aria-hidden', 'true');
+    nav.insertBefore(badge, text);
+  }
+  if (badge) {
+    if (state.chatUnreadCount) badge.textContent = state.chatUnreadCount > 9 ? '9+' : String(state.chatUnreadCount);
+    else badge.remove();
+  }
+}
+
+function loadChatUpdates(markRead) {
+  if (!state.token) return;
+  if (state.chatLoading) {
+    if (markRead || state.tab === 'chat') state.chatMarkReadPending = true;
+    return;
+  }
+  state.chatLoading = true;
+  var generation = state.chatGeneration;
+  var requestToken = state.token;
+  var initial = !state.chatLoaded;
+  var shouldMarkRead = !!markRead || state.chatMarkReadPending || state.tab === 'chat';
+  state.chatMarkReadPending = false;
+  var previousCursor = state.chatCursor;
+  var list = document.getElementById('chatMessages');
+  var nearBottom = !list || list.scrollHeight - list.scrollTop - list.clientHeight < 80;
+  call('chatMessages', {
+    initial: initial,
+    after: state.chatCursor,
+    reactionAfter: state.chatReactionCursor,
+    markRead: shouldMarkRead
+  }).then(function (r) {
+    if (generation !== state.chatGeneration || requestToken !== state.token) return;
+    if (detectChatDataReplacement(r)) return;
+    var incoming = r.messages || [];
+    var reactionEvents = r.reactionEvents || [];
+    var reactionsChanged = false;
+    if (!initial) {
+      reactionEvents.forEach(function (event) {
+        if (applyChatReactionEvent(event)) reactionsChanged = true;
+      });
+    }
+    if (initial) state.chatMessages = incoming;
+    else if (incoming.length) state.chatMessages = mergeChatMessages(state.chatMessages, incoming);
+    state.chatCursor = Math.max(state.chatCursor, Number(r.cursor) || 0);
+    state.chatReactionCursor = Math.max(state.chatReactionCursor, Number(r.reactionCursor) || 0);
+    state.chatReactionCatchupPending = Number(r.reactionCursor) < Number(r.reactionHead);
+    state.chatLoaded = true;
+    state.chatUnreadCount = Number(r.unreadCount) || 0;
+    state.chatUsers = r.users || [];
+    updateChatNavBadge();
+    if (state.tab === 'chat') {
+      if (initial || reactionsChanged || incoming.some(function (message) { return message.sequence > previousCursor; })) {
+        renderChatMessages(initial || nearBottom);
+      }
+      renderChatPresence();
+    }
+  }).catch(function (e) {
+    console.warn('Could not load chat updates', e);
+  }).finally(function () {
+    if (generation === state.chatGeneration) {
+      state.chatLoading = false;
+      if (state.chatReloadPending) {
+        var markReadAfterReload = state.chatMarkReadPending || state.tab === 'chat';
+        state.chatReloadPending = false;
+        state.chatMarkReadPending = false;
+        loadChatUpdates(markReadAfterReload);
+      } else if (state.chatMarkReadPending) loadChatUpdates(true);
+      else if (state.chatReactionCatchupPending) {
+        state.chatReactionCatchupPending = false;
+        loadChatUpdates();
+      }
+    }
+  });
+}
+
+function startChatPolling() {
+  if (window.taskflowChatTimer) return;
+  window.taskflowChatTimer = window.setInterval(function () {
+    if (!state.token || document.visibilityState !== 'visible') return;
+    if (state.tab !== 'chat') {
+      var lastPoll = Number(window.taskflowLastBackgroundChatPoll) || 0;
+      if (Date.now() - lastPoll < 60000) return;
+      window.taskflowLastBackgroundChatPoll = Date.now();
+    }
+    loadChatUpdates();
+  }, 20000);
+  window.addEventListener('focus', function () {
+    if (state.token) loadChatUpdates(state.tab === 'chat');
+  });
+}
+
+function loadOlderChatMessages() {
+  if (state.chatOlderLoading || !state.chatMessages.length || state.chatMessages[0].sequence <= 1) return;
+  state.chatOlderLoading = true;
+  var generation = state.chatGeneration;
+  var requestToken = state.token;
+  var before = state.chatMessages[0].sequence;
+  var list = document.getElementById('chatMessages');
+  var oldHeight = list ? list.scrollHeight : 0;
+  var oldTop = list ? list.scrollTop : 0;
+  call('chatMessages', { before: before, reactionAfter: state.chatReactionCursor }).then(function (r) {
+    if (generation !== state.chatGeneration || requestToken !== state.token) return;
+    if (detectChatDataReplacement(r)) return;
+    (r.reactionEvents || []).forEach(applyChatReactionEvent);
+    state.chatMessages = mergeChatMessages(r.messages || [], state.chatMessages);
+    state.chatReactionCursor = Math.max(state.chatReactionCursor, Number(r.reactionCursor) || 0);
+    state.chatReactionCatchupPending = Number(r.reactionCursor) < Number(r.reactionHead);
+    state.chatUnreadCount = Number(r.unreadCount) || 0;
+    state.chatUsers = r.users || state.chatUsers;
+    updateChatNavBadge();
+    renderChatMessages(false, true);
+    if (list) list.scrollTop = list.scrollHeight - oldHeight + oldTop;
+    renderChatPresence();
+    if (state.tab === 'chat') loadChatUpdates(true);
+  }).catch(err).finally(function () {
+    if (generation === state.chatGeneration) {
+      state.chatOlderLoading = false;
+      if (state.chatReloadPending) {
+        var markReadAfterReload = state.chatMarkReadPending || state.tab === 'chat';
+        state.chatReloadPending = false;
+        state.chatMarkReadPending = false;
+        loadChatUpdates(markReadAfterReload);
+      }
+    }
+  });
+}
+
+function chatFileChanged(input) {
+  var file = input.files && input.files[0];
+  var label = document.getElementById('chatFileName');
+  if (!label) return;
+  if (file && file.size > 5 * 1024 * 1024) {
+    input.value = '';
+    label.textContent = 'Tệp vượt quá 5 MB';
+    toast('Tệp đính kèm không được lớn hơn 5 MB.');
+    return;
+  }
+  label.textContent = file ? file.name : 'Tối đa 5 MB';
+}
+
+function sendChatMessage() {
+  var input = document.getElementById('chatText');
+  var fileInput = document.getElementById('chatFile');
+  var button = document.getElementById('chatSendButton');
+  if (!input || !fileInput || !button) return;
+  var text = input.value.trim();
+  var file = fileInput.files && fileInput.files[0];
+  if (!text && !file) { toast('Nhập tin nhắn hoặc chọn tệp đính kèm.'); return; }
+  if (file && file.size > 5 * 1024 * 1024) { toast('Tệp đính kèm không được lớn hơn 5 MB.'); return; }
+  var sendLabel = button.textContent;
+  button.disabled = true;
+  button.textContent = 'Đang gửi…';
+  var generation = state.chatGeneration;
+  var requestToken = state.token;
+
+  function submit(filePayload) {
+    if (generation !== state.chatGeneration || requestToken !== state.token) return;
+    call('sendChatMessage', { text: text, file: filePayload }).then(function (r) {
+      if (generation !== state.chatGeneration || requestToken !== state.token) return;
+      input.value = '';
+      fileInput.value = '';
+      var label = document.getElementById('chatFileName');
+      if (label) label.textContent = 'Tối đa 5 MB';
+      if (r.message) state.chatMessages = mergeChatMessages(state.chatMessages, [r.message]);
+      state.chatCursor = Math.max(state.chatCursor, Number(r.cursor) || 0);
+      state.chatLoaded = true;
+      renderChatMessages(true);
+      loadChatUpdates(true);
+    }).catch(function (e) {
+      if (generation === state.chatGeneration && requestToken === state.token) err(e);
+    }).finally(function () {
+      if (generation === state.chatGeneration) {
+        button.disabled = false;
+        button.textContent = sendLabel;
+      }
+    });
+  }
+
+  if (!file) { submit(null); return; }
+  var reader = new FileReader();
+  reader.onload = function () {
+    var result = String(reader.result || '');
+    submit({
+      name: file.name,
+      base64: result.slice(result.indexOf(',') + 1)
+    });
+  };
+  reader.onerror = function () {
+    if (generation === state.chatGeneration) {
+      button.disabled = false;
+      button.textContent = sendLabel;
+      toast('Không đọc được tệp đã chọn.');
+    }
+  };
+  reader.readAsDataURL(file);
+}
+
+function downloadChatAttachment(id) {
+  call('chatAttachment', { id: id }).then(function (result) {
+    var binary = atob(result.base64);
+    var bytes = new Uint8Array(binary.length);
+    for (var i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+    var blob = new Blob([bytes], { type: result.mimeType || 'application/octet-stream' });
+    var url = URL.createObjectURL(blob);
+    var link = document.createElement('a');
+    link.href = url;
+    link.download = result.name || 'tep-dinh-kem';
+    link.click();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+  }).catch(err);
+}
+
+
+/* ============================================================================
+ * JS 5. TỔNG QUAN (DASHBOARD) & THÔNG BÁO
+ * ========================================================================== */
+function overview() {
+  var a = activeTasks();
+  var total = a.length;
+  var statuses = ['Chưa bắt đầu', 'Đang thực hiện', 'Đang chờ', 'Hoàn thành'];
+  var done = a.filter(function (t) { return t.status === 'Hoàn thành'; }).length;
+  var late = a.filter(isLate).length;
+  var soon = a.filter(function (t) { return isDueSoon(t) && t.status !== 'Hoàn thành'; }).length;
+  var pct = total ? Math.round(done / total * 100) : 0;
+  var colors = ['#e3b458', '#6c8cda', '#e79a69', '#55ad84'];
+
+  var chart = statuses.map(function (s, i) {
+    var n = a.filter(function (t) { return t.status === s; }).length;
+    var pc = total ? Math.round(n / total * 100) : 0;
+    return '<div class="progress-item"><span>' + esc(s) + '</span><div class="progress-track"><div class="progress-fill" style="width:' + pc + '%;background:' + colors[i] + '"></div></div><b>' + n + '</b></div>';
+  }).join('');
+
+  var att = attentionTasks();
+  return '<div class="dashboard-head"><div class="subtitle">Bức tranh công việc của nhóm</div><h2>Tổng quan</h2><span class="muted">Cập nhật theo dữ liệu task hiện tại</span></div>' +
+    '<div class="grid dash-metrics">' +
+      '<div class="card metric">Tổng task<strong>' + total + '</strong><span class="metric-sub">Task chưa lưu trữ</span></div>' +
+      '<div class="card metric">Hoàn thành<strong>' + done + '</strong><span class="metric-sub">' + pct + '% tổng số task</span></div>' +
+      '<div class="card metric">Quá hạn<strong>' + late + '</strong><span class="metric-sub">Chưa hoàn thành</span></div>' +
+      '<div class="card metric">Đến hạn trong 7 ngày<strong>' + soon + '</strong><span class="metric-sub">Cần lên kế hoạch</span></div>' +
+    '</div>' +
+    '<div class="dash-grid">' +
+      '<section class="card"><div class="subtitle">Tiến độ chung</div><h3>Hoàn thành task</h3><div class="donut-wrap"><div class="donut" style="background:conic-gradient(#388a7b 0 ' + pct + '%,var(--chart-track) ' + pct + '% 100%)"><div class="donut-center"><strong>' + pct + '%</strong><span>hoàn thành</span></div></div><div class="progress-legend">' + chart + '</div></div></section>' +
+      '<section class="card"><div class="top"><div><div class="subtitle">Theo trạng thái</div><h3 style="margin:4px 0">Phân bổ task</h3></div><button class="secondary" onclick="tab(\'kanban\')">Mở Kanban</button></div>' +
+        statuses.map(function (s, i) {
+          var n = a.filter(function (t) { return t.status === s; }).length;
+          var pc = total ? Math.round(n / total * 100) : 0;
+          return '<div style="display:flex;justify-content:space-between;margin:12px 0 5px"><span>' + esc(s) + '</span><span class="muted">' + n + ' · ' + pc + '%</span></div><div class="progress-track"><div class="progress-fill" style="width:' + pc + '%;background:' + colors[i] + '"></div></div>';
+        }).join('') +
+      '</section>' +
+    '</div>' +
+    '<section class="card"><div class="top"><div><div class="subtitle">Quá hạn · sắp đến hạn · ưu tiên cao</div><h3 style="margin:4px 0">Task cần chú ý <span class="muted">(' + att.length + ')</span></h3></div><button class="secondary" onclick="tab(\'tasks\')">Tất cả task</button></div>' + attentionListHtml(att) + '</section>';
+}
+
+function attentionTasks() {
+  return activeTasks()
+    .filter(function (t) {
+      return t.status !== 'Hoàn thành' && (isLate(t) || isDueSoon(t) || t.priority === 'Cao' || t.priority === 'Khẩn cấp');
+    })
+    .sort(function (a, b) {
+      var ap = isLate(a) ? 0 : (a.priority === 'Khẩn cấp' ? 1 : 2);
+      var bp = isLate(b) ? 0 : (b.priority === 'Khẩn cấp' ? 1 : 2);
+      return ap - bp || (a.due || '9999').localeCompare(b.due || '9999');
+    })
+    .slice(0, 8);
+}
+
+function attentionListHtml(a) {
+  if (!a.length) return '<div class="empty">Không có task quá hạn hoặc cần chú ý lúc này.</div>';
+  return '<div class="attention-list">' + a.map(function (t) {
+    var reason = isLate(t)
+      ? 'Quá hạn'
+      : (t.priority === 'Khẩn cấp' ? 'Ưu tiên khẩn cấp' : (t.priority === 'Cao' ? 'Ưu tiên cao' : (t.due === localYmd(new Date()) ? 'Đến hạn hôm nay' : 'Đến hạn trong 7 ngày')));
+    var cls = isLate(t) ? 'overdue' : ((t.priority === 'Cao' || t.priority === 'Khẩn cấp') ? 'priority' : '');
+    return '<div class="attention-row" onclick="editTask(\'' + t.id + '\')"><div><div class="attention-title">' + esc(t.title) + '</div><div class="attention-meta">' + esc(memberName(t.assignee)) + ' · Hạn: ' + esc(t.due || 'Chưa đặt') + ' · ' + esc(t.status) + '</div></div><span class="attention-badge ' + cls + '">' + reason + '</span></div>';
+  }).join('') + '</div>';
+}
+
+function startNotificationPolling() {
+  if (window.taskflowNotificationTimer) return;
+  window.taskflowNotificationTimer = window.setInterval(function () {
+    if (state.token && document.visibilityState === 'visible') loadNotifications();
+  }, 60000);
+  window.addEventListener('focus', function () {
+    if (state.token) loadNotifications();
+  });
+}
+
+function loadNotifications() {
+  if (!state.token) return;
+  if (state.notificationLoading) {
+    state.notificationReloadPending = true;
+    return;
+  }
+  state.notificationLoading = true;
+  state.notificationReloadPending = false;
+  var requestToken = state.token;
+  call('notifications', {}).then(function (r) {
+    if (requestToken !== state.token) return;
+    state.notifications = r.notifications || [];
+    if (state.tab === 'notifications') markNotificationsRead();
+    var nav = document.querySelector('[data-nav-id="notifications"]');
+    var label = 'Thông báo' + (unreadNotificationCount() ? ' · ' + unreadNotificationCount() : '');
+    if (nav) {
+      nav.setAttribute('data-nav-label', label);
+      var text = nav.querySelector('.nav-text');
+      if (text) text.textContent = label;
+    }
+    if (state.tab === 'notifications') renderTab();
+  }).catch(function (e) {
+    if (requestToken === state.token) console.warn('Could not load notifications', e);
+  }).finally(function () {
+    state.notificationLoading = false;
+    if (state.notificationReloadPending && state.token) {
+      state.notificationReloadPending = false;
+      loadNotifications();
+    }
+  });
+}
+
+function unreadNotificationCount() {
+  return state.notifications.filter(function (n) { return !state.notificationRead[n.key]; }).length;
+}
+
+function markNotificationsRead() {
+  state.notifications.forEach(function (n) { state.notificationRead[n.key] = true; });
+  var keys = Object.keys(state.notificationRead);
+  if (keys.length > 500) {
+    keys.slice(0, keys.length - 500).forEach(function (k) { delete state.notificationRead[k]; });
+  }
+  localStorage.setItem('taskflowReadNotifications', JSON.stringify(state.notificationRead));
+}
+
+function notificationsHtml() {
+  if (!state.notifications.length) {
+    return '<section class="card"><div class="subtitle">Cần chú ý</div><h2 class="page-title">Thông báo</h2><div class="empty">Chưa có task cần chú ý hoặc bình luận mới.</div></section>';
+  }
+  markNotificationsRead();
+  return '<section class="card"><div class="top"><div><div class="subtitle">Việc cần chú ý</div><h2 class="page-title">Thông báo</h2></div><span class="muted">' + state.notifications.length + ' mục</span></div><div class="notification-list">' +
+    state.notifications.map(function (n) {
+      var cls = n.type === 'comment' ? 'comment' : (n.type === 'overdue' ? 'overdue' : (n.type === 'assigned' ? 'assigned' : 'due'));
+      var icon = n.type === 'comment' ? '✎' : (n.type === 'overdue' ? '!' : (n.type === 'assigned' ? '↙' : '◷'));
+      return '<button class="notification-item ' + cls + '" onclick="openNotificationTask(\'' + n.taskId + '\')"><span class="notification-icon">' + icon + '</span><span class="notification-copy"><b>' + esc(n.title) + '</b><span>' + esc(n.message) + ' · ' + esc(n.date) + '</span></span><span class="notification-arrow">›</span></button>';
+    }).join('') +
+  '</div></section>';
+}
+
+function openNotificationTask(id) {
+  var t = state.tasks.find(function (x) { return x.id === id; });
+  if (t) editTask(id);
+  else { state.tab = 'tasks'; render(); }
+}
+
+
+/* ============================================================================
+ * JS 6. DANH SÁCH TASK, BỘ LỌC, LƯU TRỮ & LỊCH SỬ THAY ĐỔI
+ * ========================================================================== */
+function activeTasks() {
+  return state.tasks.filter(function (t) { return !t.archived; });
+}
+
+function visibleTasks(arch) {
+  var a = state.tasks.filter(function (t) { return !!t.archived === !!arch; });
+  var f = state.filter;
+  return a.filter(function (t) {
+    return (f.status === 'all' || t.status === f.status) &&
+      (f.assignee === 'all' || t.assignee === f.assignee) &&
+      (!f.search || [t.title, t.description, t.assignee, t.tags].join(' ').toLowerCase().includes(f.search.toLowerCase()));
+  });
+}
+
+function advancedFiltersHtml() {
+  var projects = [];
+  var seen = {};
+  (state.tasks || []).forEach(function (t) {
+    var p = String(t.project || '').trim();
+    if (p && !seen[p]) { seen[p] = true; projects.push(p); }
+  });
+  projects.sort();
+  return '<div class="advanced-filters">' +
+    '<select aria-label="Lọc theo dự án" onchange="setAdvancedFilter(\'project\',this.value)"><option value="all">Mọi dự án</option>' + projects.map(function (p) { return '<option value="' + esc(p) + '" ' + (state.filter.project === p ? 'selected' : '') + '>' + esc(p) + '</option>'; }).join('') + '</select>' +
+    '<select aria-label="Lọc theo mức độ ưu tiên" onchange="setAdvancedFilter(\'priority\',this.value)"><option value="all">Mọi mức ưu tiên</option>' + ['Thấp', 'Trung bình', 'Cao', 'Khẩn cấp'].map(function (p) { return '<option value="' + p + '" ' + (state.filter.priority === p ? 'selected' : '') + '>' + p + '</option>'; }).join('') + '</select>' +
+    '<label>Từ <input type="date" value="' + esc(state.filter.dateFrom) + '" onchange="setAdvancedFilter(\'dateFrom\',this.value)"></label>' +
+    '<label>Đến <input type="date" value="' + esc(state.filter.dateTo) + '" onchange="setAdvancedFilter(\'dateTo\',this.value)"></label>' +
+  '</div>';
+}
+
+function setFilter(key, value) {
+  state.filter[key] = value;
+  state.timelinePage = 1;
+  if (key === 'search') {
+    var active = document.activeElement;
+    var pos = active && active.selectionStart;
+    renderTab();
+    var input = document.querySelector('.toolbar input');
+    if (input) {
+      input.focus();
+      if (typeof pos === 'number') input.setSelectionRange(pos, pos);
+    }
+    return;
+  }
+  renderTab();
+}
+
+function setAdvancedFilter(key, value) {
+  state.filter[key] = value;
+  state.timelinePage = 1;
+  renderTab();
+}
+
+function matchesViewFilter(t) {
+  var f = state.filter || {};
+  var status = f.status || 'all';
+  var assignee = f.assignee || 'all';
+  var project = f.project || 'all';
+  var priority = f.priority || 'all';
+  var start = t.start || t.due;
+  var end = t.due || start;
+  var dateMatch = (!f.dateFrom || (!!end && end >= f.dateFrom)) && (!f.dateTo || (!!start && start <= f.dateTo));
+  return (status === 'all' || t.status === status) &&
+    (assignee === 'all' || t.assignee === assignee) &&
+    (project === 'all' || t.project === project) &&
+    (priority === 'all' || t.priority === priority) &&
+    dateMatch &&
+    (!f.search || [t.title, t.description, t.assignee, t.tags, t.project].join(' ').toLowerCase().includes(f.search.toLowerCase()));
+}
+
+function taskPanel(arch) {
+  var a = visibleTasks(arch).filter(matchesViewFilter);
+  return '<section class="card">' +
+    '<div class="top"><h2>' + (arch ? 'Task đã lưu trữ' : 'Danh sách task') + '</h2><div class="actions">' + (arch || !hasPerm('createTask') ? '' : '<button onclick="editTask()">＋ Tạo task</button>') + '</div></div>' +
+    '<div class="toolbar">' +
+      '<input placeholder="Tìm task…" value="' + esc(state.filter.search) + '" oninput="setFilter(\'search\',this.value)">' +
+      '<select onchange="setFilter(\'status\',this.value)"><option value="all">Mọi trạng thái</option>' + ['Chưa bắt đầu', 'Đang thực hiện', 'Đang chờ', 'Hoàn thành'].map(opt).join('') + '</select>' +
+      '<select onchange="setFilter(\'assignee\',this.value)"><option value="all">Mọi thành viên</option>' + state.users.map(function (u) { return '<option value="' + esc(u.email) + '" ' + (state.filter.assignee === u.email ? 'selected' : '') + '>' + esc(u.name) + '</option>'; }).join('') + '</select>' +
+    '</div>' +
+    advancedFiltersHtml() +
+    table(a, arch) +
+  '</section>';
+}
+
+function table(a, arch) {
+  if (!a.length) return '<div class="empty">Chưa có task phù hợp.</div>';
+  return '<div class="tablewrap"><table><thead><tr><th>Task / dự án</th><th>Trạng thái</th><th>Ưu tiên</th><th>Phụ trách</th><th>Hạn</th><th></th></tr></thead><tbody>' +
+    a.map(function (t) {
+      var editable = canEditTask(t);
+      var statusCell = (arch || !editable)
+        ? '<span class="pill">' + esc(t.status) + '</span>'
+        : '<select class="quick-status" aria-label="Cập nhật trạng thái" onchange="quickStatus(\'' + t.id + '\',this.value,this)">' + ['Chưa bắt đầu', 'Đang thực hiện', 'Đang chờ', 'Hoàn thành'].map(function (x) { return '<option ' + (t.status === x ? 'selected' : '') + '>' + x + '</option>'; }).join('') + '</select>';
+      var mainActions = arch
+        ? (editable ? '<button class="secondary" onclick="restore(\'' + t.id + '\')">Khôi phục</button>' : '')
+        : (editable
+          ? '<button class="secondary" onclick="editTask(\'' + t.id + '\')">Sửa / trao đổi</button><button class="secondary" onclick="archive(\'' + t.id + '\')">Lưu</button>'
+          : '<button class="secondary" onclick="editTask(\'' + t.id + '\')">Xem chi tiết</button>');
+      return '<tr>' +
+        '<td><b>' + esc(t.title) + '</b><div class="small muted">' + esc(t.project || t.tags || '') + '</div></td>' +
+        '<td>' + statusCell + '</td>' +
+        '<td>' + esc(t.priority) + '</td>' +
+        '<td>' + esc(memberName(t.assignee)) + '</td>' +
+        '<td class="' + (isLate(t) ? 'pill late' : '') + '">' + esc(t.due || '—') + '</td>' +
+        '<td><div class="actions"><button class="secondary" onclick="viewHistory(\'' + t.id + '\')">Lịch sử</button>' + mainActions + (hasPerm('deleteTask') ? '<button class="danger" onclick="removeTask(\'' + t.id + '\')">Xóa</button>' : '') + '</div></td>' +
+      '</tr>';
+    }).join('') +
+  '</tbody></table></div>';
+}
+
+function quickStatus(id, status, control) {
+  var t = state.tasks.find(function (x) { return x.id === id; });
+  if (!t) return;
+  var previousStatus = t.status;
+  var requestToken = state.token;
+  if (control) control.disabled = true;
+  call('saveTask', { task: Object.assign({}, t, { status: status }) })
+    .then(function (r) {
+      if (requestToken !== state.token) return;
+      if (!r.task) { load(); return; }
+      updateTaskState(r.task, r.nextTask);
+      toast('Đã cập nhật trạng thái.');
+    })
+    .catch(function (e) {
+      if (requestToken !== state.token) return;
+      if (control) {
+        control.disabled = false;
+        control.value = previousStatus;
+      }
+      err(e);
+    });
+}
+
+function updateTaskState(task, nextTask) {
+  [task, nextTask].filter(Boolean).forEach(function (updated) {
+    var index = state.tasks.findIndex(function (current) { return current.id === updated.id; });
+    if (index >= 0) state.tasks[index] = updated;
+    else state.tasks.push(updated);
+  });
+  renderTab();
+  loadNotifications();
+}
+
+function viewHistory(id) {
+  var t = state.tasks.find(function (x) { return x.id === id; });
+  document.getElementById('dialog').innerHTML = '<h2>Lịch sử: ' + esc(t ? t.title : 'task') + '</h2><div class="empty">Đang tải lịch sử…</div>';
+  openModal();
+  call('history', { id: id }).then(function (r) {
+    var h = r.history || [];
+    document.getElementById('dialog').innerHTML = '<h2>Lịch sử: ' + esc(t ? t.title : 'task') + '</h2>' +
+      (h.length
+        ? '<div class="history-list">' + h.map(function (x) {
+            return '<div class="history-row"><b>' + esc(x.field) + '</b><div>' + (x.oldValue ? '<span class="muted">' + esc(x.oldValue) + ' → </span>' : '') + esc(x.newValue || '—') + '</div><div class="small muted">' + esc(memberName(x.actor) || x.actor) + ' · ' + esc(x.timestamp) + '</div></div>';
+          }).join('') + '</div>'
+        : '<div class="empty">Chưa có thay đổi được ghi nhận.</div>') +
+      '<button class="secondary" style="margin-top:14px" onclick="closeModal()">Đóng</button>';
+  }).catch(err);
+}
+
+function archive(id) {
+  call('archiveTask', { id: id }).then(function (r) {
+    var task = state.tasks.find(function (item) { return item.id === id; });
+    if (!task || !r.archived) { load(); return; }
+    updateTaskState(Object.assign({}, task, { archived: true }));
+    toast('Đã lưu trữ task.');
+  }).catch(err);
+}
+function restore(id) {
+  call('restoreTask', { id: id }).then(function (r) {
+    var task = state.tasks.find(function (item) { return item.id === id; });
+    if (!task || r.archived !== false) { load(); return; }
+    updateTaskState(Object.assign({}, task, { archived: false }));
+    toast('Đã khôi phục task.');
+  }).catch(err);
+}
+function removeTask(id) {
+  if (!confirm('Xóa hẳn task này?')) return;
+  call('deleteTask', { id: id }).then(function () {
+    state.tasks = state.tasks.filter(function (task) { return task.id !== id; });
+    renderTab();
+    loadNotifications();
+  }).catch(err);
+}
+
+
+/* ============================================================================
+ * JS 7. MODAL CHI TIẾT TASK, CHECKLIST & BÌNH LUẬN
+ * ========================================================================== */
+function editTask(id) {
+  if (!id && !hasPerm('createTask')) {
+    toast('Tài khoản chỉ xem không có quyền tạo task.');
+    return;
+  }
+  var t = state.tasks.find(function (x) { return x.id === id; }) || {};
+  var editable = id ? canEditTask(t) : hasPerm('createTask');
+  var canAssign = hasPerm('assignTask');
+  var canComment = hasPerm('commentTask');
+  var dis = editable ? '' : ' disabled';
+  var assigneeDis = (editable && canAssign) ? '' : ' disabled';
+  var assigneeVal = t.assignee || state.user.email;
+  var projectOptions = (state.projects || []).filter(function (p) {
+    return p.status === 'active' || p.id === t.projectId;
+  }).map(function (p) {
+    return '<option value="' + esc(p.id) + '" ' + (p.id === t.projectId ? 'selected' : '') + '>' + esc(p.name) + (p.status === 'archived' ? ' (Đã lưu trữ)' : '') + '</option>';
+  }).join('');
+
+  var d = document.getElementById('dialog');
+  d.dataset.taskId = id || '';
+  d.dataset.editable = editable ? '1' : '0';
+
+  var assigneeOpts = canAssign
+    ? state.users.filter(function (u) { return u.active || u.email === t.assignee; }).map(function (u) {
+        return '<option value="' + esc(u.email) + '" ' + (assigneeVal === u.email ? 'selected' : '') + '>' + esc(u.name) + '</option>';
+      }).join('')
+    : '<option value="' + esc(assigneeVal) + '" selected>' + esc(memberName(assigneeVal)) + '</option>';
+
+  var html =
+    '<h2>' + (id ? (editable ? 'Sửa task' : 'Chi tiết task') : 'Tạo task') + '</h2>' +
+    '<div class="field"><label>Tên task *</label><input id="tTitle" value="' + esc(t.title) + '"' + dis + '></div>' +
+    '<div class="field"><label>Mô tả</label><textarea id="tDescription"' + dis + '>' + esc(t.description) + '</textarea></div>' +
+    '<div class="row">' +
+      '<div class="field"><label>Trạng thái</label><select id="tStatus"' + dis + '>' + ['Chưa bắt đầu', 'Đang thực hiện', 'Đang chờ', 'Hoàn thành'].map(function (x) { return '<option ' + ((t.status || 'Chưa bắt đầu') === x ? 'selected' : '') + '>' + x + '</option>'; }).join('') + '</select></div>' +
+      '<div class="field"><label>Ưu tiên</label><select id="tPriority"' + dis + '>' + ['Thấp', 'Trung bình', 'Cao', 'Khẩn cấp'].map(function (x) { return '<option ' + ((t.priority || 'Trung bình') === x ? 'selected' : '') + '>' + x + '</option>'; }).join('') + '</select></div>' +
+    '</div>' +
+    '<div class="row">' +
+      '<div class="field"><label>Phụ trách</label><select id="tAssignee"' + assigneeDis + '>' + assigneeOpts + '</select>' + (editable && !canAssign ? '<span class="field-hint">Chỉ Quản lý hoặc Admin mới giao task cho người khác.</span>' : '') + '</div>' +
+      '<div class="field"><label>Lặp lại</label><select id="tRecurrence"' + dis + '>' + ['Không lặp', 'Hàng ngày', 'Hàng tuần', 'Hàng tháng'].map(function (x) { return '<option ' + ((t.recurrence || 'Không lặp') === x ? 'selected' : '') + '>' + x + '</option>'; }).join('') + '</select></div>' +
+    '</div>' +
+    '<div class="row">' +
+      '<div class="field"><label>Ngày bắt đầu</label><input id="tStart" type="date" value="' + esc(t.start) + '"' + dis + '></div>' +
+      '<div class="field"><label>Hạn hoàn thành</label><input id="tDue" type="date" value="' + esc(t.due) + '"' + dis + '></div>' +
+    '</div>' +
+    '<div class="field"><label>Dự án</label><select id="tProject" ' + dis + '><option value="">Không thuộc dự án</option>' + projectOptions + '</select></div>' +
+    '<div class="field"><label>Nhãn (phân cách bằng dấu phẩy)</label><input id="tTags" value="' + esc(t.tags) + '"' + dis + '></div>' +
+    '<div class="actions">' + (editable ? '<button id="saveTaskButton" onclick="saveTask(\'' + (id || '') + '\')">Lưu task</button><button class="secondary" onclick="closeModal()">Hủy</button>' : '<button class="secondary" onclick="closeModal()">Đóng</button>') + '</div>';
+
+  if (id) {
+    html += '<section class="checklist-panel"><div class="checklist-heading"><h3>Các bước cần làm</h3><span id="checklistProgress" class="small muted">Đang tải…</span></div><div class="checklist-meter"><span id="checklistMeter"></span></div><div id="taskChecklistList" class="checklist-list"></div>' +
+      (editable ? '<div class="checklist-compose"><input id="newChecklistItem" maxlength="200" placeholder="Thêm một bước nhỏ…" aria-label="Tên bước checklist"><button onclick="addChecklistItem(\'' + id + '\')">＋ Thêm bước</button></div>' : '') +
+      '</section>';
+    html += '<section class="comments-panel"><div class="comments-heading"><h3>Trao đổi</h3><span class="small muted">Bình luận trong task</span></div><div id="taskCommentsList" class="comments-list"><div class="empty">Đang tải trao đổi…</div></div>' +
+      (canComment ? '<div class="comment-compose"><textarea id="taskCommentInput" maxlength="2000" placeholder="Viết bình luận…" aria-label="Viết bình luận"></textarea><button onclick="sendTaskComment(\'' + id + '\')">Gửi bình luận</button></div>' : '') +
+      '</section>';
+  } else {
+    html += '<section class="checklist-panel"><div class="checklist-heading"><h3>Các bước cần làm</h3></div><div class="comments-empty">Lưu task trước để thêm checklist.</div></section>';
+  }
+
+  d.innerHTML = html;
+  if (id) {
+    loadTaskChecklist(id);
+    loadTaskComments(id);
+  }
+  openModal();
+}
+
+function saveTask(id) {
+  var button = document.getElementById('saveTaskButton');
+  if (button && button.disabled) return;
+  var t = {
+    id: id || undefined,
+    title: val('tTitle'),
+    description: val('tDescription'),
+    status: val('tStatus'),
+    priority: val('tPriority'),
+    assignee: val('tAssignee'),
+    recurrence: val('tRecurrence'),
+    start: val('tStart'),
+    due: val('tDue'),
+    tags: val('tTags'),
+    projectId: val('tProject')
+  };
+  var requestToken = state.token;
+  if (button) {
+    button.disabled = true;
+    button.textContent = 'Đang lưu…';
+  }
+  call('saveTask', { task: t }).then(function (r) {
+    if (requestToken !== state.token) return;
+    closeModal();
+    toast('Đã lưu task.');
+    if (!r.task) { load(); return; }
+    updateTaskState(r.task, r.nextTask);
+  }).catch(function (e) {
+    if (requestToken !== state.token) return;
+    if (button) {
+      button.disabled = false;
+      button.textContent = 'Lưu task';
+    }
+    err(e);
+  });
+}
+
+function loadTaskChecklist(id) {
+  call('checklist', { id: id }).then(function (r) {
+    var dialog = document.getElementById('dialog');
+    if (dialog && dialog.dataset.taskId === id) renderTaskChecklist(id, r.items || []);
+  }).catch(function (e) {
+    var list = document.getElementById('taskChecklistList');
+    if (list) list.innerHTML = '<div class="comments-empty">' + esc(e.message || 'Không tải được checklist.') + '</div>';
+  });
+}
+
+function renderTaskChecklist(id, items) {
+  var dialog = document.getElementById('dialog');
+  var list = document.getElementById('taskChecklistList');
+  var progress = document.getElementById('checklistProgress');
+  if (!list || !dialog || dialog.dataset.taskId !== id) return;
+
+  var editable = dialog.dataset.editable === '1';
+  var done = items.filter(function (x) { return x.done; }).length;
+  var meter = document.getElementById('checklistMeter');
+  if (meter) meter.style.width = (items.length ? Math.round(done / items.length * 100) : 0) + '%';
+  if (progress) progress.textContent = done + ' / ' + items.length + ' hoàn thành';
+
+  if (!items.length) {
+    list.innerHTML = '<div class="comments-empty">' + (editable ? 'Chưa có bước nào. Thêm các việc nhỏ để theo dõi tiến độ.' : 'Chưa có bước nào.') + '</div>';
+    return;
+  }
+
+  list.innerHTML = items.map(function (x) {
+    return '<div class="checklist-item ' + (x.done ? 'is-done' : '') + '"><label><input type="checkbox" ' + (x.done ? 'checked' : '') + (editable ? '' : ' disabled') + ' onchange="setChecklistItem(\'' + id + '\',\'' + x.id + '\',this.checked)"><span>' + esc(x.text) + '</span></label>' + (editable ? '<button class="checklist-delete" title="Xóa bước" aria-label="Xóa bước" onclick="deleteChecklistItem(\'' + id + '\',\'' + x.id + '\')">×</button>' : '') + '</div>';
+  }).join('');
+}
+
+function addChecklistItem(id) {
+  var input = document.getElementById('newChecklistItem');
+  var text = input ? input.value.trim() : '';
+  if (!text) { toast('Nhập tên bước cần làm.'); return; }
+  var button = document.querySelector('.checklist-compose button');
+  if (button) button.disabled = true;
+  call('addChecklistItem', { id: id, text: text })
+    .then(function (r) { if (input) input.value = ''; renderTaskChecklist(id, r.items || []); })
+    .catch(err)
+    .finally(function () { if (button) button.disabled = false; });
+}
+
+function setChecklistItem(id, itemId, done) {
+  call('setChecklistItem', { id: id, itemId: itemId, done: done })
+    .then(function (r) { renderTaskChecklist(id, r.items || []); })
+    .catch(function (e) { toast(e.message || 'Không cập nhật được bước.'); loadTaskChecklist(id); });
+}
+
+function deleteChecklistItem(id, itemId) {
+  call('deleteChecklistItem', { id: id, itemId: itemId })
+    .then(function (r) { renderTaskChecklist(id, r.items || []); })
+    .catch(err);
+}
+
+function loadTaskComments(id) {
+  call('comments', { id: id }).then(function (r) {
+    var dialog = document.getElementById('dialog');
+    if (dialog && dialog.dataset.taskId === id) renderTaskComments(r.comments || []);
+  }).catch(function (e) {
+    var list = document.getElementById('taskCommentsList');
+    if (list) list.innerHTML = '<div class="empty">' + esc(e.message || 'Không tải được bình luận.') + '</div>';
+  });
+}
+
+function renderTaskComments(comments) {
+  var list = document.getElementById('taskCommentsList');
+  if (!list) return;
+  if (!comments.length) {
+    list.innerHTML = '<div class="comments-empty">Chưa có bình luận. Hãy bắt đầu trao đổi về task này.</div>';
+    return;
+  }
+  list.innerHTML = comments.map(function (c) {
+    return '<article class="comment-item"><div class="comment-meta"><b>' + esc(c.actorName || memberName(c.actorEmail)) + '</b><time>' + esc(c.timestamp) + '</time></div><div class="comment-text">' + esc(c.text).replace(/\n/g, '<br>') + '</div></article>';
+  }).join('');
+  list.scrollTop = list.scrollHeight;
+}
+
+function sendTaskComment(id) {
+  var input = document.getElementById('taskCommentInput');
+  var text = input ? input.value.trim() : '';
+  if (!text) { toast('Hãy nhập nội dung bình luận.'); return; }
+  var button = document.querySelector('.comment-compose button');
+  if (button) button.disabled = true;
+  call('addComment', { id: id, text: text })
+    .then(function (r) { if (input) input.value = ''; renderTaskComments(r.comments || []); loadNotifications(); })
+    .catch(err)
+    .finally(function () { if (button) button.disabled = false; });
+}
+
+
+/* ============================================================================
+ * JS 8. LỊCH CHI TIẾT (DESKTOP & MOBILE)
+ * ========================================================================== */
+function calendarHtml() {
+  var mobileHtml = calendarMobileHtml();
+  var d = state.month;
+  var y = d.getFullYear();
+  var m = d.getMonth();
+  var first = new Date(y, m, 1);
+  var last = new Date(y, m + 1, 0);
+  var offset = (first.getDay() + 6) % 7;
+  var a = activeTasks().filter(matchesViewFilter);
+
+  var html = '<section class="card calendar-desktop-view">' +
+    '<div class="top"><div><div class="subtitle">Lịch công việc của nhóm</div><h2 class="calendar-title">' + new Intl.DateTimeFormat('vi-VN', { month: 'long', year: 'numeric' }).format(d) + '</h2></div>' +
+    '<div class="actions"><button class="secondary" onclick="moveMonth(-1)">‹ Tháng trước</button><button class="secondary" onclick="moveMonth(1)">Tháng sau ›</button>' + (hasPerm('createTask') ? '<button onclick="editTask()">＋ Tạo task</button>' : '') + '</div></div>' +
+    '<div class="toolbar"><input placeholder="Lọc tên task…" value="' + esc(state.filter.search) + '" oninput="setFilter(\'search\',this.value)"><select onchange="setFilter(\'assignee\',this.value)"><option value="all">Tất cả thành viên</option>' + state.users.filter(function (u) { return u.active; }).map(function (u) { return '<option value="' + esc(u.email) + '" ' + (state.filter.assignee === u.email ? 'selected' : '') + '>' + esc(u.name) + '</option>'; }).join('') + '</select><select onchange="setFilter(\'status\',this.value)"><option value="all">Mọi trạng thái</option>' + ['Chưa bắt đầu', 'Đang thực hiện', 'Đang chờ', 'Hoàn thành'].map(opt).join('') + '</select><span class="muted">' + a.length + ' task</span></div>' +
+    advancedFiltersHtml() +
+    '<div class="calendarwrap"><div class="calendar">' + ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'].map(function (x) { return '<div class="dayhead">' + x + '</div>'; }).join('');
+
+  for (var i = 0; i < offset; i++) html += '<div class="day"></div>';
+  for (var n = 1; n <= last.getDate(); n++) {
+    var date = y + '-' + String(m + 1).padStart(2, '0') + '-' + String(n).padStart(2, '0');
+    var items = a.filter(function (t) {
+      var start = t.start || t.due;
+      var end = t.due || start;
+      return start && end && start <= date && end >= date;
+    }).map(function (t) {
+      return '<div class="event" data-status="' + esc(t.status) + '" title="' + esc(t.title) + ' · ' + esc(t.status) + '" onclick="editTask(\'' + t.id + '\')">' + esc(t.title) + '</div>';
+    }).join('');
+    html += '<div class="day"><b>' + n + '</b>' + items + '</div>';
+  }
+  html += '</div></div></section>';
+  return html + mobileHtml;
+}
+
+function calendarMobileHtml() {
+  var date = state.calendarDate;
+  if (!date) {
+    var now = new Date();
+    date = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
+    state.calendarDate = date;
+  }
+  var d = new Date(date + 'T00:00:00');
+  var view = state.calendarMobileView || 'day';
+  var tasks = activeTasks().filter(matchesViewFilter);
+  var title = view === 'day'
+    ? new Intl.DateTimeFormat('vi-VN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(d)
+    : new Intl.DateTimeFormat('vi-VN', { month: 'long', year: 'numeric' }).format(d);
+  var dayTitle = view === 'day' ? 'Hôm nay' : 'Tháng ' + new Intl.DateTimeFormat('vi-VN', { month: 'long', year: 'numeric' }).format(d);
+
+  var html = '<section class="mobile-calendar-screen">' +
+    '<div class="mobile-cal-toolbar"><button class="mobile-today" onclick="calendarToday()">Hôm nay</button><div class="mobile-cal-segment"><button class="' + (view === 'day' ? 'selected' : '') + '" onclick="calendarSetView(\'day\')">Ngày</button><button class="' + (view === 'month' ? 'selected' : '') + '" onclick="calendarSetView(\'month\')">Tháng</button></div><button class="mobile-cal-icon" aria-label="Làm mới" onclick="renderTab()">↻</button>' + (hasPerm('createTask') ? '<button class="mobile-cal-icon add" aria-label="Tạo task" onclick="editTask()">＋</button>' : '') + '</div>' +
+    '<div class="mobile-cal-date"><div><strong>' + dayTitle + '</strong><span>' + title + '</span></div><div class="mobile-cal-arrows"><button onclick="calendarMove(-1)">‹</button><button onclick="calendarMove(1)">›</button></div></div>';
+
+  if (view === 'day') {
+    var key = state.calendarDate;
+    var items = tasks.filter(function (t) {
+      var start = t.start || t.due;
+      var end = t.due || start;
+      return start && end && start <= key && end >= key;
+    });
+    html += '<div class="mobile-cal-events">' + (items.length
+      ? items.map(function (t) {
+          return '<article class="mobile-cal-event" data-status="' + esc(t.status) + '" onclick="editTask(\'' + t.id + '\')"><span class="mobile-event-mark"></span><div><strong>' + esc(t.title) + '</strong><p>' + esc(t.project || '') + (t.project ? ' · ' : '') + esc(memberName(t.assignee)) + '</p><small>' + esc(t.status) + (t.due ? ' · Hạn ' + esc(t.due) : '') + '</small></div></article>';
+        }).join('')
+      : '<div class="mobile-cal-empty">Không có sự kiện nào được lên lịch</div>') +
+      '</div><div class="mobile-cal-bottom"><button onclick="calendarMove(-1)">‹ Trước</button><button onclick="calendarMove(1)">Kế tiếp ›</button></div>';
+  } else {
+    var year = d.getFullYear();
+    var month = d.getMonth();
+    var first = new Date(year, month, 1);
+    var last = new Date(year, month + 1, 0);
+    var offset = (first.getDay() + 6) % 7;
+    html += '<div class="mobile-month-grid">' + ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'].map(function (x) { return '<div class="mobile-month-weekday">' + x + '</div>'; }).join('');
+    for (var i = 0; i < offset; i++) html += '<div></div>';
+    for (var n = 1; n <= last.getDate(); n++) {
+      var k = year + '-' + String(month + 1).padStart(2, '0') + '-' + String(n).padStart(2, '0');
+      var count = tasks.filter(function (t) {
+        var start = t.start || t.due;
+        var end = t.due || start;
+        return start && end && start <= k && end >= k;
+      }).length;
+      html += '<button class="mobile-cal-day ' + (k === state.calendarDate ? 'current' : '') + '" onclick="calendarSelectDate(\'' + k + '\')"><span>' + n + '</span>' + (count ? '<i>' + count + '</i>' : '') + '</button>';
+    }
+    html += '</div><div class="mobile-month-hint">Chọn một ngày để xem công việc</div>';
+  }
+  return html + '</section>';
+}
+
+function calendarSetView(view) { state.calendarMobileView = view; renderTab(); }
+function calendarToday() {
+  var now = new Date();
+  state.calendarDate = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
+  renderTab();
+}
+function calendarMove(step) {
+  var d = new Date((state.calendarDate || new Date().toISOString().slice(0, 10)) + 'T00:00:00');
+  if (state.calendarMobileView === 'month') d.setMonth(d.getMonth() + step);
+  else d.setDate(d.getDate() + step);
+  state.calendarDate = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  renderTab();
+}
+function calendarSelectDate(date) { state.calendarDate = date; state.calendarMobileView = 'day'; renderTab(); }
+function moveMonth(n) { state.month.setMonth(state.month.getMonth() + n); renderTab(); }
+
+
+/* ============================================================================
+ * JS 9. BẢNG KANBAN & DÒNG THỜI GIAN (TIMELINE)
+ * ========================================================================== */
+function kanbanHtml() {
+  var a = activeTasks().filter(matchesViewFilter);
+  var statuses = ['Chưa bắt đầu', 'Đang thực hiện', 'Đang chờ', 'Hoàn thành'];
+  return '<section class="card">' +
+    '<div class="top"><div><div class="subtitle">Xem & quản lý task với chế độ Kanban</div><h2 class="page-title">Bảng công việc</h2></div>' + (hasPerm('createTask') ? '<button onclick="editTask()">＋ Tạo task</button>' : '') + '</div>' +
+    '<div class="toolbar"><input placeholder="Lọc task…" value="' + esc(state.filter.search) + '" oninput="setFilter(\'search\',this.value)"><select onchange="setFilter(\'assignee\',this.value)"><option value="all">Tất cả thành viên</option>' + state.users.filter(function (u) { return u.active; }).map(function (u) { return '<option value="' + esc(u.email) + '" ' + (state.filter.assignee === u.email ? 'selected' : '') + '>' + esc(u.name) + '</option>'; }).join('') + '</select><span class="muted">' + a.length + ' task</span></div>' +
+    advancedFiltersHtml() +
+    '<div class="kanban">' + statuses.map(function (s, i) {
+      var col = a.filter(function (t) { return t.status === s; });
+      return '<div class="kanban-col"><div class="kanban-head k' + i + '">' + esc(s) + ' <span class="muted">· ' + col.length + '</span></div>' +
+        col.map(function (t) {
+          return '<article class="task-card" onclick="editTask(\'' + t.id + '\')"><b>' + esc(t.title) + '</b><div class="small muted" style="margin:8px 0">' + esc(memberName(t.assignee)) + ' · hạn ' + esc(t.due || 'chưa đặt') + '</div><span class="pill ' + (t.priority === 'Khẩn cấp' || t.priority === 'Cao' ? 'late' : '') + '">' + esc(t.priority) + '</span></article>';
+        }).join('') +
+      '</div>';
+    }).join('') + '</div>' +
+  '</section>';
+}
+
+function timelineHtml() {
+  var a = activeTasks().filter(matchesViewFilter).slice().sort(function (x, y) {
+    return (x.start || x.due || '9999').localeCompare(y.start || y.due || '9999');
+  });
+  var base = state.timelineMonth || new Date();
+  var spanMonths = state.timelineMonths || 2;
+  var from = new Date(base.getFullYear(), base.getMonth(), 1);
+  var to = new Date(base.getFullYear(), base.getMonth() + spanMonths, 0);
+  var spanEnd = new Date(base.getFullYear(), base.getMonth() + spanMonths, 1);
+  var span = spanEnd - from;
+
+  var today = new Date();
+  var todayStart = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+  var todayLine = (todayStart >= from && todayStart < spanEnd)
+    ? '<span class="timeline-today-line" title="Hôm nay" style="left:' + ((todayStart - from) / span * 100) + '%"></span>'
+    : '';
+
+  var pageCount = Math.max(1, Math.ceil(a.length / state.timelinePageSize));
+  state.timelinePage = Math.min(state.timelinePage, pageCount);
+  var first = (state.timelinePage - 1) * state.timelinePageSize;
+  var visible = a.slice(first, first + state.timelinePageSize);
+
+  var rows = visible.length ? visible.map(function (t) {
+    var anchor = t.start || t.due;
+    var sd = anchor ? new Date(anchor + 'T00:00:00') : null;
+    var ed = t.due ? new Date(t.due + 'T00:00:00') : sd;
+    var barHtml = '';
+
+    if (!sd) {
+      barHtml = '<span class="bar-outside">Chưa đặt ngày</span>';
+    } else {
+      var edEnd = new Date(ed.getFullYear(), ed.getMonth(), ed.getDate() + 1);
+      if (edEnd <= from) barHtml = '<span class="bar-outside">Trước khung thời gian</span>';
+      else if (sd >= spanEnd) barHtml = '<span class="bar-outside">Sau khung thời gian</span>';
+      else {
+        var cs = sd < from ? from : sd;
+        var ce = edEnd > spanEnd ? spanEnd : edEnd;
+        var width = Math.max(2, (ce - cs) / span * 100);
+        var left = Math.max(0, Math.min(100 - width, (cs - from) / span * 100));
+        var barCls = isLate(t)
+          ? 'status-late'
+          : (t.status === 'Hoàn thành' ? 'status-done' : (t.status === 'Đang thực hiện' ? 'status-progress' : (t.status === 'Đang chờ' ? 'status-waiting' : '')));
+        barHtml = '<div class="bar ' + barCls + '" style="margin-left:' + left + '%;width:' + width + '%"></div>';
+      }
+    }
+
+    var sub = (t.project ? esc(t.project) + ' · ' : '') + esc(memberName(t.assignee));
+    return '<tr>' +
+      '<td><button type="button" class="timeline-task-btn" onclick="editTask(\'' + t.id + '\')">' + esc(t.title) + '</button><div class="small muted">' + sub + '</div></td>' +
+      '<td>' + esc(t.status) + '</td><td>' + esc(t.start || '—') + '</td><td>' + esc(t.due || '—') + '</td>' +
+      '<td><div class="bartrack">' + todayLine + barHtml + '</div></td>' +
+    '</tr>';
+  }).join('') : '<tr><td colspan="5"><div class="empty">Chưa có task phù hợp.</div></td></tr>';
+
+  return '<section class="card">' +
+    '<div class="top"><div><div class="subtitle">Xem theo chế độ</div><h2 class="page-title">Dòng thời gian</h2></div>' +
+      '<div class="timeline-controls">' +
+        '<span class="timeline-range">' + from.toLocaleDateString('vi-VN') + ' – ' + to.toLocaleDateString('vi-VN') + '</span>' +
+        '<button class="secondary" onclick="moveTimeline(-1)">‹ Tháng trước</button>' +
+        '<button class="secondary" onclick="resetTimelineToday()">Hôm nay</button>' +
+        '<button class="secondary" onclick="moveTimeline(1)">Tháng sau ›</button>' +
+        '<select aria-label="Số tháng hiển thị" onchange="setTimelineSpan(this.value)">' + [1, 2, 3].map(function (m) { return '<option value="' + m + '" ' + (spanMonths === m ? 'selected' : '') + '>' + m + ' tháng</option>'; }).join('') + '</select>' +
+      '</div>' +
+    '</div>' +
+    '<div class="toolbar"><input placeholder="Lọc task…" value="' + esc(state.filter.search) + '" oninput="setFilter(\'search\',this.value)"><select onchange="setFilter(\'assignee\',this.value)"><option value="all">Tất cả thành viên</option>' + state.users.filter(function (u) { return u.active; }).map(function (u) { return '<option value="' + esc(u.email) + '" ' + (state.filter.assignee === u.email ? 'selected' : '') + '>' + esc(u.name) + '</option>'; }).join('') + '</select></div>' +
+    advancedFiltersHtml() +
+    '<div class="timeline"><table><thead><tr><th>Task / người phụ trách</th><th>Trạng thái</th><th>Bắt đầu</th><th>Hạn</th><th>Tiến độ thời gian</th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
+    '<div class="timeline-footer"><span>' + (a.length ? first + 1 : 0) + '–' + Math.min(first + state.timelinePageSize, a.length) + ' / ' + a.length + ' task</span><div class="timeline-pages"><label for="timelineSize">Mỗi trang</label><select id="timelineSize" onchange="setTimelinePageSize(this.value)">' + [10, 20, 30, 40, 50].map(function (n) { return '<option value="' + n + '" ' + (state.timelinePageSize === n ? 'selected' : '') + '>' + n + '</option>'; }).join('') + '</select><button class="secondary" ' + (state.timelinePage <= 1 ? 'disabled' : '') + ' onclick="setTimelinePage(' + Math.max(1, state.timelinePage - 1) + ')">Trước</button><span>Trang ' + state.timelinePage + ' / ' + pageCount + '</span><button class="secondary" ' + (state.timelinePage >= pageCount ? 'disabled' : '') + ' onclick="setTimelinePage(' + Math.min(pageCount, state.timelinePage + 1) + ')">Sau</button></div></div>' +
+  '</section>';
+}
+
+function moveTimeline(n) {
+  var d = state.timelineMonth || new Date();
+  state.timelineMonth = new Date(d.getFullYear(), d.getMonth() + n, 1);
+  state.timelinePage = 1;
+  renderTab();
+}
+function resetTimelineToday() { state.timelineMonth = new Date(); state.timelinePage = 1; renderTab(); }
+function setTimelineSpan(months) { state.timelineMonths = Number(months) || 2; state.timelinePage = 1; renderTab(); }
+function setTimelinePage(page) { state.timelinePage = page; renderTab(); }
+function setTimelinePageSize(size) { state.timelinePageSize = Number(size); state.timelinePage = 1; renderTab(); }
+
+
+/* ============================================================================
+ * JS 10. BÁO CÁO & XUẤT CSV
+ * ========================================================================== */
+function filteredReportTasks() {
+  return activeTasks().filter(function (t) {
+    var p = String(t.project || '').trim() || '__none__';
+    var a = String(t.assignee || '').trim() || '__none__';
+    return (!state.reportFrom || (t.due && t.due >= state.reportFrom)) &&
+      (!state.reportTo || (t.due && t.due <= state.reportTo)) &&
+      (state.reportProject === 'all' || p === state.reportProject) &&
+      (state.reportAssignee === 'all' || a === state.reportAssignee);
+  });
+}
+
+function setReportFilter(key, value) { state[key] = value; renderTab(); }
+function toggleReportFilter(key, value) { state[key] = (state[key] === value ? 'all' : value); renderTab(); }
+function resetReportFilters() {
+  state.reportFrom = '';
+  state.reportTo = '';
+  state.reportProject = 'all';
+  state.reportAssignee = 'all';
+  renderTab();
+}
+
+function buildReportBreakdown(tasks, keyProp, filterKey, emptyText, labelFn) {
+  var map = {};
+  tasks.forEach(function (t) {
+    var raw = String(t[keyProp] || '').trim() || '__none__';
+    if (!map[raw]) map[raw] = { key: raw, label: labelFn(raw), total: 0, done: 0, inProgress: 0, late: 0 };
+    map[raw].total++;
+    if (t.status === 'Hoàn thành') map[raw].done++;
+    else if (t.status === 'Đang thực hiện') map[raw].inProgress++;
+    if (isLate(t)) map[raw].late++;
+  });
+
+  var items = Object.keys(map).map(function (k) { return map[k]; }).sort(function (x, y) {
+    return y.total - x.total || y.late - x.late || x.label.localeCompare(y.label);
+  });
+  if (!items.length) return '<div class="empty">' + esc(emptyText) + '</div>';
+
+  return '<div class="report-list">' + items.map(function (it) {
+    var pct = it.total ? Math.round(it.done / it.total * 100) : 0;
+    var active = state[filterKey] === it.key ? ' active' : '';
+    var encodedKey = encodeURIComponent(it.key).replace(/'/g, '%27');
+    return '<div class="report-item' + active + '" onclick="toggleReportFilter(\'' + filterKey + '\',decodeURIComponent(\'' + encodedKey + '\'))">' +
+      '<div class="report-item-head"><b>' + esc(it.label) + '</b><span>' + it.done + '/' + it.total + ' (' + pct + '%)</span></div>' +
+      '<div class="progress-track"><div class="progress-fill" style="width:' + pct + '%;background:#55ad84"></div></div>' +
+      '<div class="report-item-meta"><span>Tổng: ' + it.total + '</span><span>Đang làm: ' + it.inProgress + '</span>' + (it.late ? '<span class="late-count">Quá hạn: ' + it.late + '</span>' : '<span>Không có quá hạn</span>') + '</div>' +
+    '</div>';
+  }).join('') + '</div>';
+}
+
+function reportHtml() {
+  var all = activeTasks();
+  var a = filteredReportTasks();
+  var statuses = ['Chưa bắt đầu', 'Đang thực hiện', 'Đang chờ', 'Hoàn thành'];
+  var colors = ['#e3b458', '#6c8cda', '#e79a69', '#55ad84'];
+  var max = Math.max(1, a.length);
+  var doneCount = a.filter(function (t) { return t.status === 'Hoàn thành'; }).length;
+  var donePct = a.length ? Math.round(doneCount / a.length * 100) : 0;
+  var lateCount = a.filter(isLate).length;
+
+  var projects = [];
+  var seenProj = {};
+  all.forEach(function (t) {
+    var p = String(t.project || '').trim();
+    if (p && !seenProj[p]) { seenProj[p] = true; projects.push(p); }
+  });
+  projects.sort();
+
+  var hasFilter = !!(state.reportFrom || state.reportTo || state.reportProject !== 'all' || state.reportAssignee !== 'all');
+  var projectBreakdown = buildReportBreakdown(a, 'project', 'reportProject', 'Chưa có dữ liệu dự án.', function (k) { return k === '__none__' ? 'Chưa phân dự án' : k; });
+  var memberBreakdown = buildReportBreakdown(a, 'assignee', 'reportAssignee', 'Chưa có dữ liệu thành viên.', function (k) { return k === '__none__' ? 'Chưa giao' : memberName(k); });
+
+  return '<section class="card">' +
+    '<div class="top"><div><div class="subtitle">Lập báo cáo theo khoảng thời gian, dự án & thành viên</div><h2 class="page-title">Báo cáo công việc</h2></div><button class="secondary" onclick="downloadCsv()">Tải CSV</button></div>' +
+    '<div class="report-filters">' +
+      '<div class="field"><label>Từ ngày (hạn)</label><input type="date" value="' + esc(state.reportFrom) + '" onchange="setReportFilter(\'reportFrom\',this.value)"></div>' +
+      '<div class="field"><label>Đến ngày (hạn)</label><input type="date" value="' + esc(state.reportTo) + '" onchange="setReportFilter(\'reportTo\',this.value)"></div>' +
+      '<div class="field"><label>Dự án</label><select onchange="setReportFilter(\'reportProject\',this.value)"><option value="all">Mọi dự án</option><option value="__none__" ' + (state.reportProject === '__none__' ? 'selected' : '') + '>Chưa phân dự án</option>' + projects.map(function (p) { return '<option value="' + esc(p) + '" ' + (state.reportProject === p ? 'selected' : '') + '>' + esc(p) + '</option>'; }).join('') + '</select></div>' +
+      '<div class="field"><label>Thành viên</label><select onchange="setReportFilter(\'reportAssignee\',this.value)"><option value="all">Mọi thành viên</option><option value="__none__" ' + (state.reportAssignee === '__none__' ? 'selected' : '') + '>Chưa giao</option>' + state.users.map(function (u) { return '<option value="' + esc(u.email) + '" ' + (state.reportAssignee === u.email ? 'selected' : '') + '>' + esc(u.name) + '</option>'; }).join('') + '</select></div>' +
+      (hasFilter ? '<button class="secondary" onclick="resetReportFilters()">Đặt lại</button>' : '') +
+    '</div>' +
+    '<div class="grid" style="margin:18px 0">' +
+      '<div class="card metric">Tổng số task<strong>' + a.length + '</strong><span class="metric-sub">Trong bộ lọc hiện tại</span></div>' +
+      '<div class="card metric">Task hoàn thành<strong>' + doneCount + '</strong><span class="metric-sub">' + donePct + '% tổng số task</span></div>' +
+      '<div class="card metric">Quá hạn<strong>' + lateCount + '</strong><span class="metric-sub">Chưa hoàn thành</span></div>' +
+      '<div class="card metric">Thành viên hoạt động<strong>' + state.users.filter(function (u) { return u.active; }).length + '</strong><span class="metric-sub">Tài khoản đang mở</span></div>' +
+    '</div>' +
+    '<h3>Theo trạng thái</h3>' +
+    statuses.map(function (s, i) {
+      var n = a.filter(function (t) { return t.status === s; }).length;
+      var pc = Math.round(n / max * 100);
+      return '<div style="display:flex;justify-content:space-between;margin:12px 0 5px"><span>' + esc(s) + '</span><span class="muted">' + n + ' · ' + (a.length ? pc : 0) + '%</span></div><div class="progress-track"><div class="progress-fill" style="width:' + pc + '%;background:' + colors[i] + '"></div></div>';
+    }).join('') +
+    '<div class="report-grid"><section class="report-panel"><h3>Thống kê theo dự án</h3>' + projectBreakdown + '</section><section class="report-panel"><h3>Thống kê theo thành viên</h3>' + memberBreakdown + '</section></div>' +
+    '<h3>Task trong bộ lọc (' + a.length + ')</h3>' + table(a, false) +
+  '</section>';
+}
+
+function downloadCsv() {
+  var data = filteredReportTasks();
+  var rows = [['Task', 'Dự án', 'Mô tả', 'Trạng thái', 'Ưu tiên', 'Phụ trách', 'Bắt đầu', 'Hạn', 'Nhãn']].concat(
+    data.map(function (t) {
+      return [t.title, t.project, t.description, t.status, t.priority, memberName(t.assignee), t.start, t.due, t.tags];
+    })
+  );
+  var csv = '\ufeff' + rows.map(function (r) {
+    return r.map(function (x) { return '"' + String(x || '').replace(/"/g, '""') + '"'; }).join(',');
+  }).join('\r\n');
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+  a.download = 'bao-cao-task.csv';
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+function projectsHtml() {
+  var activeTasksByProject = {};
+  activeTasks().forEach(function (t) {
+    var key = String(t.projectId || '');
+    if (key) activeTasksByProject[key] = (activeTasksByProject[key] || 0) + 1;
+  });
+  var projects = (state.projects || []).slice().sort(function (a, b) {
+    return (a.status === b.status ? 0 : (a.status === 'active' ? -1 : 1)) || a.name.localeCompare(b.name);
+  });
+  return '<section class="card">' +
+    '<div class="top"><div><div class="subtitle">Workspace · mọi thành viên đều có thể xem</div><h2 class="page-title">Dự án</h2></div>' +
+      (hasPerm('manageProjects') ? '<button onclick="editProject()">＋ Tạo dự án</button>' : '') +
+    '</div>' +
+    (projects.length ? '<div class="project-grid">' + projects.map(function (p) {
+      var archived = p.status === 'archived';
+      return '<article class="project-card' + (archived ? ' project-archived' : '') + '">' +
+        '<div class="project-card-head"><div><h3>' + esc(p.name) + '</h3><span class="pill ' + (archived ? '' : 'done') + '">' + (archived ? 'Đã lưu trữ' : 'Đang hoạt động') + '</span></div>' +
+          '<strong class="project-count">' + (activeTasksByProject[p.id] || 0) + '<small> task</small></strong></div>' +
+        '<p>' + (p.description ? esc(p.description) : '<span class="muted">Chưa có mô tả.</span>') + '</p>' +
+        '<div class="project-card-actions"><button class="secondary" onclick="openProjectTasks(\'' + esc(p.id) + '\')">Xem task</button>' +
+          (hasPerm('manageProjects') ? '<button class="secondary" onclick="editProject(\'' + esc(p.id) + '\')">Sửa</button><button class="secondary" onclick="toggleProjectArchive(\'' + esc(p.id) + '\',' + !archived + ')">' + (archived ? 'Khôi phục' : 'Lưu trữ') + '</button>' : '') +
+        '</div></article>';
+    }).join('') + '</div>' : '<div class="empty">Chưa có dự án nào. Admin hoặc quản lý có thể tạo dự án đầu tiên.</div>') +
+  '</section>';
+}
+
+function openProjectTasks(id) {
+  var project = (state.projects || []).find(function (p) { return p.id === id; });
+  if (!project) return;
+  state.filter.project = project.name;
+  state.tab = 'tasks';
+  render();
+}
+
+function editProject(id) {
+  if (!hasPerm('manageProjects')) return;
+  var project = (state.projects || []).find(function (p) { return p.id === id; }) || {};
+  var dialog = document.getElementById('dialog');
+  dialog.dataset.projectId = project.id || '';
+  dialog.innerHTML =
+    '<h2>' + (id ? 'Sửa dự án' : 'Tạo dự án') + '</h2>' +
+    '<div class="field"><label>Tên dự án *</label><input id="projectName" maxlength="100" value="' + esc(project.name || '') + '"></div>' +
+    '<div class="field"><label>Mô tả</label><textarea id="projectDescription" maxlength="1000">' + esc(project.description || '') + '</textarea></div>' +
+    '<div class="actions"><button onclick="saveProject()">Lưu dự án</button><button class="secondary" onclick="closeModal()">Hủy</button></div>';
+  openModal();
+}
+
+function saveProject() {
+  var dialog = document.getElementById('dialog');
+  call('saveProject', {
+    id: dialog.dataset.projectId || '',
+    name: val('projectName'),
+    description: val('projectDescription')
+  }).then(function () {
+    closeModal();
+    toast('Đã lưu dự án.');
+    load();
+  }).catch(err);
+}
+
+function toggleProjectArchive(id, archived) {
+  var project = (state.projects || []).find(function (p) { return p.id === id; });
+  if (!project) return;
+  var action = archived ? 'Lưu trữ' : 'Khôi phục';
+  if (!confirm(action + ' dự án "' + project.name + '"? Task của dự án sẽ được giữ nguyên.')) return;
+  call('archiveProject', { id: id, archived: archived })
+    .then(function () { toast('Đã ' + (archived ? 'lưu trữ' : 'khôi phục') + ' dự án.'); load(); })
+    .catch(err);
+}
+
+
+/* ============================================================================
+ * JS 11. TÀI KHOẢN, QUẢN LÝ THÀNH VIÊN (PHÂN QUYỀN), THIẾT LẬP & SAO LƯU
+ * ========================================================================== */
+function accountHtml() {
+  return '<section class="card"><div class="subtitle">Bảo mật tài khoản</div><h2 class="page-title">Đổi mật khẩu</h2>' +
+    '<div class="field"><label>Mật khẩu hiện tại</label><input type="password" id="currentPassword" autocomplete="current-password"></div>' +
+    '<div class="field"><label>Mật khẩu mới (ít nhất 8 ký tự)</label><input type="password" id="newPassword" autocomplete="new-password"></div>' +
+    '<div class="field"><label>Nhập lại mật khẩu mới</label><input type="password" id="confirmPassword" autocomplete="new-password"></div>' +
+    '<button onclick="changeMyPassword()">Cập nhật mật khẩu</button></section>';
+}
+
+function changeMyPassword() {
+  var current = val('currentPassword');
+  var next = val('newPassword');
+  if (next !== val('confirmPassword')) { toast('Mật khẩu xác nhận chưa khớp.'); return; }
+  call('changePassword', { currentPassword: current, newPassword: next }).then(function () {
+    document.getElementById('currentPassword').value = '';
+    document.getElementById('newPassword').value = '';
+    document.getElementById('confirmPassword').value = '';
+    toast('Đã đổi mật khẩu.');
+  }).catch(err);
+}
+
+function roleOptionsHtml(selected) {
+  var cur = normalizeRole(selected);
+  return ['admin', 'manager', 'member', 'viewer'].map(function (r) {
+    return '<option value="' + r + '" ' + (cur === r ? 'selected' : '') + '>' + esc(ROLE_META[r].label) + '</option>';
+  }).join('');
+}
+
+function usersHtml() {
+  var myEmail = String(state.user && state.user.email || '').toLowerCase();
+  var guide = ['admin', 'manager', 'member', 'viewer'].map(function (r) {
+    return '<div class="role-guide-item"><strong>' + esc(ROLE_META[r].label) + '</strong><span>' + esc(ROLE_META[r].desc) + '</span></div>';
+  }).join('');
+
+  return '<section class="card">' +
+    '<div class="top"><div><div class="subtitle">Phân quyền & quản lý tài khoản</div><h2 class="page-title">Thành viên nhóm</h2></div><button onclick="newUser()">＋ Cấp tài khoản</button></div>' +
+    '<p class="muted">Admin có thể phân vai trò, khóa tài khoản hoặc đặt lại mật khẩu cho các thành viên khác.</p>' +
+    '<div class="role-guide">' + guide + '</div>' +
+    state.users.map(function (u) {
+      var role = normalizeRole(u.role);
+      var isSelf = String(u.email || '').toLowerCase() === myEmail;
+      var encoded = encodeURIComponent(u.email);
+      return '<div class="userline">' +
+        '<div><b>' + esc(u.name) + '</b><span class="role-badge role-' + role + '">' + esc(roleLabel(role)) + '</span>' + (isSelf ? ' <span class="small muted">(Bạn)</span>' : '') + '<div class="small muted">' + esc(u.email) + '</div></div>' +
+        '<div>' + (!u.active ? '<span class="pill late">Đã khóa</span>' : '<span class="pill done">Đang hoạt động</span>') +
+          '<select class="role-select" aria-label="Vai trò của ' + esc(u.name) + '" ' + (isSelf ? 'disabled title="Không thể tự đổi vai trò của chính mình"' : '') + ' onchange="setUserRole(decodeURIComponent(\'' + encoded + '\'),this.value)">' + roleOptionsHtml(role) + '</select>' +
+          (!isSelf ? '<button class="secondary" onclick="toggleUser(decodeURIComponent(\'' + encoded + '\'),' + (!u.active) + ')">' + (u.active ? 'Khóa' : 'Mở khóa') + '</button><button class="secondary" onclick="resetMemberPassword(decodeURIComponent(\'' + encoded + '\'))">Đặt lại mật khẩu</button>' : '') +
+        '</div>' +
+      '</div>';
+    }).join('') +
+  '</section>';
+}
+
+function newUser() {
+  document.getElementById('dialog').innerHTML =
+    '<h2>Cấp tài khoản thành viên</h2>' +
+    '<div class="field"><label>Họ tên</label><input id="uName"></div>' +
+    '<div class="field"><label>Email</label><input id="uEmail" type="email"></div>' +
+    '<div class="field"><label>Vai trò</label><select id="uRole">' + roleOptionsHtml('member') + '</select></div>' +
+    '<div class="field"><label>Mật khẩu tạm (ít nhất 8 ký tự)</label><input id="uPassword" type="password"></div>' +
+    '<p class="small muted">Chia sẻ thông tin đăng nhập với thành viên qua kênh riêng.</p>' +
+    '<button onclick="createUser()">Tạo tài khoản</button> <button class="secondary" onclick="closeModal()">Hủy</button>';
+  openModal();
+}
+
+function createUser() {
+  call('createUser', {
+    name: val('uName'),
+    email: val('uEmail'),
+    role: val('uRole'),
+    password: val('uPassword')
+  }).then(function () { closeModal(); toast('Đã cấp tài khoản.'); load(); }).catch(err);
+}
+
+function resetMemberPassword(email) {
+  document.getElementById('dialog').innerHTML =
+    '<h2>Đặt lại mật khẩu</h2><p class="muted">Tài khoản: ' + esc(email) + '</p>' +
+    '<div class="field"><label>Mật khẩu mới (ít nhất 8 ký tự)</label><input id="resetPasswordValue" type="password" autocomplete="new-password"></div>' +
+    '<p class="small muted">Chia sẻ mật khẩu mới với thành viên qua kênh riêng.</p>' +
+    '<button onclick="submitResetPassword(decodeURIComponent(\'' + encodeURIComponent(email) + '\'))">Đặt lại mật khẩu</button> <button class="secondary" onclick="closeModal()">Hủy</button>';
+  openModal();
+}
+
+function submitResetPassword(email) {
+  call('resetPassword', { email: email, newPassword: val('resetPasswordValue') })
+    .then(function () { closeModal(); toast('Đã đặt lại mật khẩu.'); })
+    .catch(err);
+}
+
+function toggleUser(email, active) {
+  call('setActive', { email: email, active: active }).then(load).catch(err);
+}
+
+function setUserRole(email, role) {
+  call('setUserRole', { email: email, role: role })
+    .then(function () { toast('Đã cập nhật vai trò thành ' + roleLabel(role) + '.'); load(); })
+    .catch(function (e) { err(e); renderTab(); });
+}
+
+function settingsHtml() {
+  return '<section class="card"><div class="subtitle">Email tự động</div><h2 class="page-title">Nhắc task sắp đến hạn</h2><p class="muted">Mỗi ngày khoảng 8 giờ theo múi giờ dự án, ứng dụng gửi một email nhắc cho thành viên được giao task.</p><div id="reminderConfigState" class="small muted">Đang tải cài đặt nhắc hạn…</div><label class="checkline"><input type="checkbox" id="remindersEnabled"> Bật nhắc hạn qua email</label><div class="field"><label>Gửi trước hạn</label><select id="remindersDays"><option value="0">Trong ngày đến hạn</option><option value="1">1 ngày</option><option value="3">3 ngày</option><option value="7">7 ngày</option></select></div><button onclick="saveReminderSettings()">Lưu cài đặt nhắc hạn</button><p class="small muted">Email được gửi từ tài khoản triển khai. Thành viên cần có tài khoản đang hoạt động và email hợp lệ trong danh sách thành viên.</p></section>' +
+    '<section class="card backup-card"><div class="subtitle">Bảo vệ dữ liệu</div><h2 class="page-title">Sao lưu và khôi phục</h2><p class="muted">Bản sao lưu gồm dự án, task, checklist, lịch sử thay đổi, bình luận, tin nhắn chat, reaction và nội dung tệp chat (tổng tối đa 20 MB, mỗi tệp tối đa 5 MB). Tài khoản thành viên và mật khẩu không nằm trong file sao lưu. Khôi phục bản sao lưu mới sẽ thay thế chat hiện tại và tạo lại tệp trong Drive; các tệp cũ không bị xóa. Bản sao lưu cũ không có chat sẽ giữ nguyên chat hiện tại.</p><div class="actions"><button id="backupDownloadButton" class="secondary" onclick="downloadBackup()">Tải bản sao lưu JSON</button><label class="backup-upload">Chọn file để khôi phục<input type="file" accept=".json,application/json" onchange="restoreBackupFile(this)"></label></div><p class="small muted">Khôi phục sẽ thay thế toàn bộ dự án, task, checklist, bình luận và lịch sử hiện tại. Hãy tải bản sao lưu trước khi thực hiện.</p></section>';
+}
+
+function loadReminderConfig() {
+  call('reminderConfig', {}).then(function (r) {
+    var enabled = document.getElementById('remindersEnabled');
+    var days = document.getElementById('remindersDays');
+    var stateText = document.getElementById('reminderConfigState');
+    if (enabled) enabled.checked = !!r.enabled;
+    if (days) days.value = String(r.daysAhead);
+    if (stateText) stateText.textContent = r.enabled ? 'Đang bật · nhắc trước ' + r.daysAhead + ' ngày · ' + r.timeZone : 'Đang tắt · múi giờ ' + r.timeZone;
+  }).catch(err);
+}
+
+function saveReminderSettings() {
+  call('saveReminderConfig', {
+    enabled: document.getElementById('remindersEnabled').checked,
+    daysAhead: Number(val('remindersDays'))
+  }).then(function (r) {
+    toast(r.enabled ? 'Đã bật nhắc email task.' : 'Đã tắt nhắc email task.');
+    loadReminderConfig();
+  }).catch(err);
+}
+
+function downloadBackup() {
+  var button = document.getElementById('backupDownloadButton');
+  if (button && button.disabled) return;
+  var label = button ? button.textContent : '';
+  if (button) {
+    button.disabled = true;
+    button.textContent = 'Đang đóng gói dữ liệu…';
+  }
+  call('backupData', {}).then(function (data) {
+    var blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'taskflow-backup-' + new Date().toISOString().slice(0, 10) + '.json';
+    a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+    toast('Đã tải bản sao lưu, gồm ' + (data.chat || []).length + ' tin nhắn chat và ' + (data.chatAttachments || []).length + ' tệp.');
+  }).catch(err).finally(function () {
+    if (button) {
+      button.disabled = false;
+      button.textContent = label;
+    }
+  });
+}
+
+function restoreBackupFile(input) {
+  var file = input.files && input.files[0];
+  if (!file) return;
+  var reader = new FileReader();
+  reader.onload = function () {
+    try {
+      var data = JSON.parse(reader.result);
+      if (!data || data.format !== 'TaskFlowBackup' || !Array.isArray(data.tasks) || !Array.isArray(data.history)) {
+        throw new Error('File không đúng định dạng sao lưu TaskFlow.');
+      }
+      if (data.version === 5 &&
+          (!Array.isArray(data.chat) || !Array.isArray(data.chatReactions) ||
+           !Array.isArray(data.chatReactionEvents) || !Array.isArray(data.chatAttachments))) {
+        throw new Error('Bản sao lưu chat không đầy đủ.');
+      }
+      var projectCountText = Array.isArray(data.projects) ? data.projects.length + ' dự án, ' : '';
+      var chatCountText = data.version === 5
+        ? ', ' + data.chat.length + ' tin nhắn chat, ' + data.chatAttachments.length + ' tệp đính kèm'
+        : '';
+      var chatRestoreNote = data.version === 5
+        ? ' Chat hiện tại sẽ bị thay thế; các tệp Drive cũ không bị xóa.'
+        : ' File này không có chat; chat hiện tại sẽ được giữ nguyên.';
+      if (!confirm('Khôi phục ' + projectCountText + data.tasks.length + ' task' + chatCountText + ' và lịch sử từ file này? Toàn bộ dự án, task, checklist, bình luận và lịch sử hiện tại sẽ bị thay thế.' + chatRestoreNote)) {
+        input.value = '';
+        return;
+      }
+      input.disabled = true;
+      call('restoreData', { data: data }).then(function (r) {
+        var restoredChatText = r.chatMessageCount == null ? '' : ', ' + r.chatMessageCount + ' tin nhắn chat và ' + r.chatAttachmentCount + ' tệp';
+        toast('Đã khôi phục ' + r.projectCount + ' dự án, ' + r.taskCount + ' task, ' + (r.checklistCount || 0) + ' bước checklist, ' + (r.commentCount || 0) + ' bình luận' + restoredChatText + '.');
+        input.value = '';
+        input.disabled = false;
+        if (data.version === 5) resetChatState();
+        load();
+      }).catch(function (e) {
+        toast(e.message || 'Không khôi phục được dữ liệu.');
+        input.value = '';
+        input.disabled = false;
+      });
+    } catch (e) {
+      toast(e.message || 'Không đọc được file sao lưu.');
+      input.value = '';
+    }
+  };
+  reader.onerror = function () { toast('Không đọc được file đã chọn.'); input.value = ''; };
+  reader.readAsText(file);
+}
+
+
+/* ============================================================================
+ * JS 12. KHỞI CHẠY ỨNG DỤNG
+ * ========================================================================== */
+applyTheme();
+boot();
+</script></body></html>
